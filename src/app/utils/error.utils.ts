@@ -7,7 +7,7 @@ export interface FormError {
 
 export class ErrorUtils {
   static getFieldErrorMessage(control: AbstractControl | null, fieldName: string): string {
-    if (!control || !control.errors || !control.touched) {
+    if (!control || !control.errors || !control.dirty) {
       return '';
     }
 
@@ -49,7 +49,7 @@ export class ErrorUtils {
       const control = form.get(key);
       const fieldName = fieldNames[key] || key;
       
-      if (control && control.errors && control.touched) {
+      if (control && control.errors && control.dirty) {
         const errorMessage = this.getFieldErrorMessage(control, fieldName);
         if (errorMessage) {
           errors.push({ field: key, message: errorMessage });

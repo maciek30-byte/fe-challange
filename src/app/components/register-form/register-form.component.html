@@ -81,10 +81,10 @@
         </app-text-input>
       </div>
 
-      <!-- File upload -->
+      <!-- File upload (optional for now) -->
       <div class="form-field">
         <app-file-upload
-          label="CSV File"
+          label="CSV File (Optional)"
           accept=".csv"
           [errorMessage]="getFieldError('csvFile')"
           formControlName="csvFile">
@@ -114,12 +114,4 @@
   (closeModal)="onCloseModal()">
 </app-modal>
 
-<!-- Error/Success Modal -->
-<app-modal
-  [isOpen]="showErrorModal()"
-  [title]="modalTitle()"
-  [message]="modalMessage()"
-  [buttons]="modalButtons()"
-  [type]="hasFormErrors() ? 'error' : 'info'"
-  (closeModal)="onCloseModal()">
-</app-modal>
+<!-- No error modal - using only error array above -->

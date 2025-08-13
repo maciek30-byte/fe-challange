@@ -27,11 +27,12 @@ export class RegisterFormComponent implements OnInit {
   
   // Form state signals
   isFormDirty = signal(false);
-  showFormErrors = signal(false);
+  showFieldErrors = signal(false); // For individual field errors (debounce)
+  showFormLevelErrors = signal(false); // For form summary errors (submit only)
+  currentlyTypingField = signal<string | null>(null); // Track which field user is currently typing in
   
-  // Modal state signals
+  // Modal state signals (only for clear confirmation)
   showConfirmModal = signal(false);
-  showErrorModal = signal(false);
   modalTitle = signal('');
   modalMessage = signal('');
   modalButtons = signal<ModalButton[]>([]);
@@ -55,11 +56,17 @@ export class RegisterFormComponent implements OnInit {
   
   // Computed signals for error handling
   formErrors = computed(() => {
-    if (!this.showFormErrors()) return [];
+    if (!this.showFormLevelErrors()) return []; // Only show on submit
     return ErrorUtils.getAllFormErrors(this.registerForm, this.fieldNames);
   });
   
   hasFormErrors = computed(() => this.formErrors().length > 0);
+  
+  // Computed signal to check if form can navigate (no errors when submitted)
+  canNavigate = computed(() => {
+    if (!this.registerForm) return false;
+    return this.registerForm.valid;
+  });
 
   constructor(private fb: FormBuilder) {}
 
@@ -70,8 +77,8 @@ export class RegisterFormComponent implements OnInit {
 
   private initializeForm(): void {
     this.registerForm = this.fb.group({
-      firstName: ['', [Validators.required]],
-      lastName: ['', [Validators.required]],
+      firstName: ['', [Validators.required, Validators.minLength(3)]],
+      lastName: ['', [Validators.required, Validators.minLength(3)]],
       email: ['', [Validators.required, Validators.email]],
       subscription: ['advanced', [Validators.required]], // Default to Advanced
       password: ['', [
@@ -79,7 +86,7 @@ export class RegisterFormComponent implements OnInit {
         Validators.minLength(8),
         CustomValidators.passwordStrength
       ]],
-      csvFile: ['', [Validators.required, CustomValidators.csvFile]]
+      csvFile: [''] // Temporarily no validation for CSV file
     });
   }
 
@@ -89,35 +96,62 @@ export class RegisterFormComponent implements OnInit {
       this.isFormDirty.set(this.registerForm.dirty);
     });
     
-    // Debounced validation for real-time error display
-    this.registerForm.valueChanges
-      .pipe(
-        debounceTime(500),
-        distinctUntilChanged()
-      )
-      .subscribe(() => {
-        if (this.registerForm.touched && !this.showFormErrors()) {
-          this.showFormErrors.set(true);
-        }
-      });
+    // Set up individual field change tracking
+    Object.keys(this.registerForm.controls).forEach(fieldName => {
+      const control = this.registerForm.get(fieldName);
+      if (control) {
+        control.valueChanges.subscribe(() => {
+          // User started typing in this field
+          this.currentlyTypingField.set(fieldName);
+        });
+        
+        control.valueChanges
+          .pipe(
+            debounceTime(800),
+            distinctUntilChanged()
+          )
+          .subscribe(() => {
+            // User stopped typing in this field
+            this.currentlyTypingField.set(null);
+            this.showFieldErrors.set(true);
+          });
+      }
+    });
   }
 
   getFieldError(fieldName: string): string {
+    // Don't show errors if user is currently typing in this specific field
+    if (this.currentlyTypingField() === fieldName) return '';
+    
+    // Only show errors after debounce validation has been triggered
+    if (!this.showFieldErrors()) return '';
+    
     const control = this.registerForm.get(fieldName);
     return ErrorUtils.getFieldErrorMessage(control, this.fieldNames[fieldName as keyof typeof this.fieldNames]);
   }
 
   onSubmit(): void {
-    this.registerForm.markAllAsTouched();
-    this.showFormErrors.set(true);
+    // Mark all fields as dirty so they get validated
+    this.markAllFieldsAsDirty();
+    
+    // Clear currently typing state and show all errors on submit
+    this.currentlyTypingField.set(null);
+    this.showFormLevelErrors.set(true);
+    this.showFieldErrors.set(true);
     
     if (this.registerForm.valid) {
       console.log('Form submitted:', this.registerForm.value);
-      // Handle successful submission
-      this.showSuccessMessage();
+      // Handle successful submission - could navigate to results page here
+      console.log('Form is valid - ready to navigate!');
     } else {
-      this.showSubmissionErrors();
+      console.log('Form has errors - check the error summary above');
     }
+  }
+
+  private markAllFieldsAsDirty(): void {
+    Object.keys(this.registerForm.controls).forEach(key => {
+      this.registerForm.get(key)?.markAsDirty();
+    });
   }
 
   onClear(): void {
@@ -131,7 +165,9 @@ export class RegisterFormComponent implements OnInit {
   private clearForm(): void {
     this.registerForm.reset();
     this.registerForm.patchValue({ subscription: 'advanced' }); // Reset to default
-    this.showFormErrors.set(false);
+    this.showFieldErrors.set(false);
+    this.showFormLevelErrors.set(false);
+    this.currentlyTypingField.set(null);
     this.isFormDirty.set(false);
   }
 
@@ -156,38 +192,9 @@ export class RegisterFormComponent implements OnInit {
     this.showConfirmModal.set(true);
   }
 
-  private showSubmissionErrors(): void {
-    const errors = this.formErrors();
-    this.modalTitle.set('Form Validation Error');
-    this.modalMessage.set(ErrorUtils.formatErrorsForModal(errors));
-    this.modalButtons.set([
-      {
-        text: 'OK',
-        type: 'primary',
-        action: () => this.showErrorModal.set(false)
-      }
-    ]);
-    this.showErrorModal.set(true);
-  }
-
-  private showSuccessMessage(): void {
-    this.modalTitle.set('Registration Successful');
-    this.modalMessage.set('Your registration has been submitted successfully!');
-    this.modalButtons.set([
-      {
-        text: 'OK',
-        type: 'primary',
-        action: () => {
-          this.showErrorModal.set(false);
-          this.clearForm();
-        }
-      }
-    ]);
-    this.showErrorModal.set(true);
-  }
+  // Removed modal error methods - using only error array now
 
   onCloseModal(): void {
     this.showConfirmModal.set(false);
-    this.showErrorModal.set(false);
   }
 }
