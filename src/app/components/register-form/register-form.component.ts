@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 
@@ -68,7 +69,10 @@ export class RegisterFormComponent implements OnInit {
     return this.registerForm.valid;
   });
 
-  constructor(private fb: FormBuilder) {}
+  constructor(
+    private fb: FormBuilder,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.initializeForm();
@@ -140,9 +144,18 @@ export class RegisterFormComponent implements OnInit {
     this.showFieldErrors.set(true);
     
     if (this.registerForm.valid) {
-      console.log('Form submitted:', this.registerForm.value);
-      // Handle successful submission - could navigate to results page here
-      console.log('Form is valid - ready to navigate!');
+      const formData = this.registerForm.value;
+      console.log('Form submitted:', formData);
+      
+      // Navigate to summary page with form data
+      this.router.navigate(['/summary'], {
+        queryParams: {
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          email: formData.email,
+          subscription: formData.subscription
+        }
+      });
     } else {
       console.log('Form has errors - check the error summary above');
     }

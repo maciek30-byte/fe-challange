@@ -11,6 +11,10 @@ export const routes: Routes = [
     loadComponent: () => import('./components/register-form/register-form.component').then(m => m.RegisterFormComponent)
   },
   {
+    path: 'summary',
+    loadComponent: () => import('./pages/summary/summary.component').then(m => m.SummaryComponent)
+  },
+  {
     path: 'forum',
     loadComponent: () => import('./pages/forum/forum.component').then(m => m.ForumComponent)
   },
