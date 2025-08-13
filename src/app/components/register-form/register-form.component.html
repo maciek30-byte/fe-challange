@@ -1,0 +1,125 @@
+<div class="register-container">
+  <div class="register-card">
+    <header class="register-header">
+      <h1 class="register-title">Register</h1>
+      <p class="register-subtitle">Create your account to get started</p>
+    </header>
+
+    <!-- Form-level error summary -->
+    @if (hasFormErrors()) {
+      <div class="form-errors-summary">
+        <div class="error-title">
+          <svg class="error-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18Z" fill="#DC2626"/>
+            <path d="M10 6V10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <path d="M10 14H10.01" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          Please fix the following errors:
+        </div>
+        <ul class="error-list">
+          @for (error of formErrors(); track error.field) {
+            <li>{{ error.message }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    <form [formGroup]="registerForm" class="register-form" (ngSubmit)="onSubmit()">
+      <!-- Name fields row -->
+      <div class="form-row">
+        <div class="form-field">
+          <app-text-input
+            label="First Name"
+            placeholder="Enter your first name"
+            type="text"
+            [errorMessage]="getFieldError('firstName')"
+            formControlName="firstName">
+          </app-text-input>
+        </div>
+        
+        <div class="form-field">
+          <app-text-input
+            label="Last Name"
+            placeholder="Enter your last name"
+            type="text"
+            [errorMessage]="getFieldError('lastName')"
+            formControlName="lastName">
+          </app-text-input>
+        </div>
+      </div>
+
+      <!-- Email field -->
+      <div class="form-field">
+        <app-text-input
+          label="Email Address"
+          placeholder="Enter your email address"
+          type="email"
+          [errorMessage]="getFieldError('email')"
+          formControlName="email">
+        </app-text-input>
+      </div>
+
+      <!-- Subscription dropdown -->
+      <div class="form-field">
+        <app-dropdown
+          label="Subscription Plan"
+          placeholder="Select your subscription plan"
+          [options]="subscriptionOptions"
+          [errorMessage]="getFieldError('subscription')"
+          formControlName="subscription">
+        </app-dropdown>
+      </div>
+
+      <!-- Password field -->
+      <div class="form-field">
+        <app-text-input
+          label="Password"
+          placeholder="Create a secure password (min 8 chars, 1 letter, 1 special char)"
+          type="password"
+          [errorMessage]="getFieldError('password')"
+          formControlName="password">
+        </app-text-input>
+      </div>
+
+      <!-- File upload -->
+      <div class="form-field">
+        <app-file-upload
+          label="CSV File"
+          accept=".csv"
+          [errorMessage]="getFieldError('csvFile')"
+          formControlName="csvFile">
+        </app-file-upload>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="form-actions">
+        <button type="submit" class="action-button primary-button">
+          Submit
+        </button>
+        <button type="button" class="action-button secondary-button" (click)="onClear()">
+          Clear
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<app-modal
+  [isOpen]="showConfirmModal()"
+  [title]="modalTitle()"
+  [message]="modalMessage()"
+  [buttons]="modalButtons()"
+  type="confirm"
+  (closeModal)="onCloseModal()">
+</app-modal>
+
+<!-- Error/Success Modal -->
+<app-modal
+  [isOpen]="showErrorModal()"
+  [title]="modalTitle()"
+  [message]="modalMessage()"
+  [buttons]="modalButtons()"
+  [type]="hasFormErrors() ? 'error' : 'info'"
+  (closeModal)="onCloseModal()">
+</app-modal>

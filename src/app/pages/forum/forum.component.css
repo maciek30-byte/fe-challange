@@ -1,0 +1,231 @@
+.forum-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  box-sizing: border-box;
+}
+
+.forum-card {
+  width: 100%;
+  max-width: 600px;
+  background: #ffffff;
+  border-radius: 1rem;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.forum-header {
+  padding: 2rem 2rem 1rem;
+  text-align: center;
+  background: linear-gradient(135deg, var(--bright-blue, #3b82f6) 0%, var(--electric-violet, #8b5cf6) 100%);
+  color: white;
+}
+
+.forum-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+  line-height: 1.2;
+}
+
+.forum-subtitle {
+  font-size: 1rem;
+  opacity: 0.9;
+  margin: 0;
+  font-weight: 400;
+}
+
+.forum-form {
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-actions {
+  margin-top: 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.action-button {
+  padding: 1rem 2rem;
+  border: none;
+  border-radius: 0.75rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  min-height: 52px;
+  box-sizing: border-box;
+}
+
+.primary-button {
+  background: linear-gradient(135deg, var(--bright-blue, #3b82f6) 0%, var(--electric-violet, #8b5cf6) 100%);
+  color: white;
+  box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.3);
+}
+
+.primary-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px 0 rgba(59, 130, 246, 0.4);
+}
+
+.primary-button:active {
+  transform: translateY(0);
+}
+
+.primary-button:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3), 0 4px 14px 0 rgba(59, 130, 246, 0.3);
+}
+
+.secondary-button {
+  background: #ffffff;
+  color: #374151;
+  border: 2px solid #d1d5db;
+  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+}
+
+.secondary-button:hover {
+  background: #f9fafb;
+  border-color: #9ca3af;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.1);
+}
+
+.secondary-button:active {
+  transform: translateY(0);
+}
+
+.secondary-button:focus {
+  outline: none;
+  border-color: var(--bright-blue, #3b82f6);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+@media (max-width: 768px) {
+  .forum-container {
+    padding: 1rem;
+  }
+  
+  .forum-card {
+    max-width: 100%;
+  }
+  
+  .forum-header {
+    padding: 1.5rem 1.5rem 1rem;
+  }
+  
+  .forum-title {
+    font-size: 1.75rem;
+  }
+  
+  .forum-form {
+    padding: 1.5rem;
+    gap: 1.5rem;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .form-actions {
+    margin-top: 2rem;
+    gap: 1rem;
+  }
+  
+  .action-button {
+    padding: 1rem 1.5rem;
+    min-height: 48px;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .forum-container {
+    padding: 0.5rem;
+    min-height: 100dvh;
+    align-items: stretch;
+  }
+  
+  .forum-card {
+    border-radius: 0.5rem;
+    margin: auto 0;
+  }
+  
+  .forum-header {
+    padding: 1.5rem 1.25rem 1rem;
+  }
+  
+  .forum-title {
+    font-size: 1.625rem;
+  }
+  
+  .forum-subtitle {
+    font-size: 0.9rem;
+  }
+  
+  .forum-form {
+    padding: 1.25rem;
+    gap: 1.25rem;
+  }
+  
+  .form-actions {
+    margin-top: 2rem;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  
+  .action-button {
+    font-size: 1rem;
+    min-height: 56px;
+    padding: 1.125rem 1rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .forum-container {
+    padding: 0.25rem;
+  }
+  
+  .forum-header {
+    padding: 1.25rem 1rem 0.75rem;
+  }
+  
+  .forum-title {
+    font-size: 1.5rem;
+  }
+  
+  .forum-form {
+    padding: 1rem;
+    gap: 1rem;
+  }
+  
+  .form-actions {
+    margin-top: 1.5rem;
+    gap: 0.625rem;
+  }
+  
+  .action-button {
+    min-height: 60px;
+    font-size: 16px;
+    padding: 1.25rem 1rem;
+  }
+}

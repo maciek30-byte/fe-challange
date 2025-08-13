@@ -1,0 +1,18 @@
+<div class="input-container">
+  <label *ngIf="label" class="input-label">
+    {{ label }}
+  </label>
+  <input
+    [type]="type"
+    [value]="value()"
+    [placeholder]="placeholder"
+    [disabled]="disabled()"
+    class="input-field"
+    [class.error]="errorMessage"
+    (input)="onInput($event)"
+    (blur)="onBlur()"
+  />
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+</div>

@@ -1,0 +1,63 @@
+<div class="file-upload-container">
+  @if (label) {
+    <label class="file-upload-label">{{ label }}</label>
+  }
+  
+  <div class="file-upload-area" 
+       [class.drag-over]="isDragOver()"
+       [class.error]="errorMessage"
+       [class.has-file]="selectedFile()"
+       (dragover)="onDragOver($event)"
+       (dragleave)="onDragLeave()"
+       (drop)="onDrop($event)"
+       (click)="fileInput.click()">
+    
+    <input #fileInput
+           type="file"
+           [accept]="accept"
+           class="file-input"
+           (change)="onFileSelect($event)">
+    
+    @if (selectedFile()) {
+      <div class="file-selected">
+        <div class="file-info">
+          <svg class="file-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2Z" 
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="14,2 14,8 20,8" stroke="currentColor" stroke-width="2" 
+                      stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="file-details">
+            <span class="file-name">{{ getFileName() }}</span>
+            <span class="file-size">{{ getFileSize() }}</span>
+          </div>
+        </div>
+        <button type="button" class="remove-file-btn" (click)="removeFile(); $event.stopPropagation()">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" stroke-width="2" 
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    } @else {
+      <div class="file-upload-prompt">
+        <svg class="upload-icon" width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <path d="M24 32V16M16 24L24 16L32 24" stroke="currentColor" stroke-width="2" 
+                stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8 36C8 38.21 9.79 40 12 40H36C38.21 40 40 38.21 40 36" 
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="upload-text">
+          <span class="primary-text">Click to upload or drag and drop</span>
+          <span class="secondary-text">CSV files only</span>
+        </div>
+      </div>
+    }
+  </div>
+  
+  @if (errorMessage) {
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+  }
+</div>
