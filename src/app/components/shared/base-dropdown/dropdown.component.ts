@@ -72,8 +72,4 @@ export class DropdownComponent implements ControlValueAccessor {
     const selectedOption = this.options.find(option => option.value === this.value());
     return selectedOption ? selectedOption.label : this.placeholder;
   }
-
-  trackByValue(index: number, option: DropdownOption): string {
-    return option.value;
-  }
 }

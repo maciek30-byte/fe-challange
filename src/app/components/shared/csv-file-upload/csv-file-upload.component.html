@@ -55,9 +55,15 @@
     }
   </div>
   
-  @if (errorMessage) {
+  @if (selectedFile() && !validationError()) {
+    <button type="button" class="process-btn" (click)="processFile()">
+      Process CSV File
+    </button>
+  }
+
+  @if (errorMessage || validationError()) {
     <div class="error-message">
-      {{ errorMessage }}
+      {{ validationError() || errorMessage }}
     </div>
   }
 </div>

@@ -1,0 +1,103 @@
+export interface CsvRecord {
+  Name: string;
+  Surname: string;
+  Age: number;
+  City: string;
+  Address: string;
+}
+
+interface WorkerMessage {
+  type: 'PARSE_CSV';
+  data: string;
+}
+
+const WORKER_MESSAGE_TYPES = {
+  PARSING_STARTED: 'PARSING_STARTED',
+  PARSING: 'PARSING',
+  PARSING_COMPLETED: 'PARSING_COMPLETED',
+  PARSING_ERROR: 'PARSING_ERROR'
+} as const;
+
+interface WorkerResponse {
+  type: typeof WORKER_MESSAGE_TYPES[keyof typeof WORKER_MESSAGE_TYPES];
+  data?: CsvRecord[];
+  error?: string;
+}
+
+self.addEventListener('message', (event: MessageEvent<WorkerMessage>) => {
+  const { type, data } = event.data;
+
+  if (type === 'PARSE_CSV') {
+    // Send parsing started
+    self.postMessage({ type: WORKER_MESSAGE_TYPES.PARSING_STARTED });
+    
+    // Send parsing in progress
+    self.postMessage({ type: WORKER_MESSAGE_TYPES.PARSING });
+    
+    // DEMO PURPOSE: Add 3-second delay to simulate real parsing time
+    // This setTimeout is only for demonstration and should be removed in production
+    setTimeout(() => {
+      try {
+        const parsedData = parseCSV(data);
+        const response: WorkerResponse = {
+          type: WORKER_MESSAGE_TYPES.PARSING_COMPLETED,
+          data: parsedData
+        };
+        self.postMessage(response);
+      } catch (error) {
+        const response: WorkerResponse = {
+          type: WORKER_MESSAGE_TYPES.PARSING_ERROR,
+          error: error instanceof Error ? error.message : 'Unknown error occurred'
+        };
+        self.postMessage(response);
+      }
+    }, 3000); // 3 seconds delay for demo purposes
+  }
+});
+
+function parseCSV(csvContent: string): CsvRecord[] {
+  const lines = csvContent.trim().split('\n');
+
+  if (lines.length < 2) {
+    throw new Error('CSV file must contain header and at least one data row');
+  }
+
+  const headers = lines[0].split(',').map(header => header.trim());
+
+  // Validate headers
+  const expectedHeaders = ['Name', 'Surname', 'Age', 'City', 'Address'];
+  const hasValidHeaders = expectedHeaders.every(expected =>
+    headers.includes(expected)
+  );
+
+  if (!hasValidHeaders) {
+    throw new Error(`CSV must contain headers: ${expectedHeaders.join(', ')}`);
+  }
+
+  const records: CsvRecord[] = [];
+
+  for (let i = 1; i < lines.length; i++) {
+    const values = lines[i].split(',').map(value => value.trim());
+
+    if (values.length !== headers.length) {
+      throw new Error(`Row ${i} has incorrect number of columns`);
+    }
+
+    const record: any = {};
+    headers.forEach((header, index) => {
+      if (header === 'Age') {
+        const age = parseInt(values[index]);
+        if (isNaN(age)) {
+          throw new Error(`Invalid age value in row ${i}: ${values[index]}`);
+        }
+        record[header] = age;
+      } else {
+        record[header] = values[index];
+      }
+    });
+
+    records.push(record as CsvRecord);
+  }
+
+  return records;
+}

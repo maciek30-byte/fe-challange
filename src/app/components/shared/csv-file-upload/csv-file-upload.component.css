@@ -150,6 +150,29 @@
   font-size: 0.75rem;
 }
 
+.process-btn {
+  margin-top: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--bright-blue, #3b82f6);
+  color: white;
+  border: none;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+  align-self: flex-start;
+}
+
+.process-btn:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.process-btn:active {
+  transform: translateY(0);
+}
+
 @media (max-width: 768px) {
   .file-upload-area {
     padding: 1.5rem 1rem;

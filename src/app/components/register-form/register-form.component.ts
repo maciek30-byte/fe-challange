@@ -6,7 +6,7 @@ import { CommonModule } from '@angular/common';
 
 import { TextInputComponent } from '../shared/base-text-input/text-input.component';
 import { DropdownComponent, DropdownOption } from '../shared/base-dropdown/dropdown.component';
-import { FileUploadComponent } from '../shared/base-file-upload/file-upload.component';
+import { CsvFileUploadComponent } from '../shared/csv-file-upload/csv-file-upload.component';
 import { ModalComponent, ModalButton } from '../shared/modal/modal.component';
 import { ErrorUtils, FormError, CustomValidators } from '../../utils/error.utils';
 
@@ -15,36 +15,36 @@ import { ErrorUtils, FormError, CustomValidators } from '../../utils/error.utils
   templateUrl: './register-form.component.html',
   styleUrl: './register-form.component.css',
   imports: [
-    CommonModule, 
-    ReactiveFormsModule, 
-    TextInputComponent, 
-    DropdownComponent, 
-    FileUploadComponent,
+    CommonModule,
+    ReactiveFormsModule,
+    TextInputComponent,
+    DropdownComponent,
+    CsvFileUploadComponent,
     ModalComponent
   ]
 })
 export class RegisterFormComponent implements OnInit {
   registerForm!: FormGroup;
-  
+
   // Form state signals
   isFormDirty = signal(false);
   showFieldErrors = signal(false); // For individual field errors (debounce)
   showFormLevelErrors = signal(false); // For form summary errors (submit only)
   currentlyTypingField = signal<string | null>(null); // Track which field user is currently typing in
-  
+
   // Modal state signals (only for clear confirmation)
   showConfirmModal = signal(false);
   modalTitle = signal('');
   modalMessage = signal('');
   modalButtons = signal<ModalButton[]>([]);
-  
+
   // Dropdown options
   subscriptionOptions: DropdownOption[] = [
     { value: 'basic', label: 'Basic' },
     { value: 'advanced', label: 'Advanced' },
     { value: 'pro', label: 'Pro' }
   ];
-  
+
   // Field names for error messages
   fieldNames = {
     firstName: 'First Name',
@@ -54,15 +54,15 @@ export class RegisterFormComponent implements OnInit {
     password: 'Password',
     csvFile: 'CSV File'
   };
-  
+
   // Computed signals for error handling
   formErrors = computed(() => {
     if (!this.showFormLevelErrors()) return []; // Only show on submit
     return ErrorUtils.getAllFormErrors(this.registerForm, this.fieldNames);
   });
-  
+
   hasFormErrors = computed(() => this.formErrors().length > 0);
-  
+
   // Computed signal to check if form can navigate (no errors when submitted)
   canNavigate = computed(() => {
     if (!this.registerForm) return false;
@@ -99,7 +99,7 @@ export class RegisterFormComponent implements OnInit {
     this.registerForm.valueChanges.subscribe(() => {
       this.isFormDirty.set(this.registerForm.dirty);
     });
-    
+
     // Set up individual field change tracking
     Object.keys(this.registerForm.controls).forEach(fieldName => {
       const control = this.registerForm.get(fieldName);
@@ -108,7 +108,7 @@ export class RegisterFormComponent implements OnInit {
           // User started typing in this field
           this.currentlyTypingField.set(fieldName);
         });
-        
+
         control.valueChanges
           .pipe(
             debounceTime(800),
@@ -126,10 +126,10 @@ export class RegisterFormComponent implements OnInit {
   getFieldError(fieldName: string): string {
     // Don't show errors if user is currently typing in this specific field
     if (this.currentlyTypingField() === fieldName) return '';
-    
+
     // Only show errors after debounce validation has been triggered
     if (!this.showFieldErrors()) return '';
-    
+
     const control = this.registerForm.get(fieldName);
     return ErrorUtils.getFieldErrorMessage(control, this.fieldNames[fieldName as keyof typeof this.fieldNames]);
   }
@@ -137,16 +137,16 @@ export class RegisterFormComponent implements OnInit {
   onSubmit(): void {
     // Mark all fields as dirty so they get validated
     this.markAllFieldsAsDirty();
-    
+
     // Clear currently typing state and show all errors on submit
     this.currentlyTypingField.set(null);
     this.showFormLevelErrors.set(true);
     this.showFieldErrors.set(true);
-    
+
     if (this.registerForm.valid) {
       const formData = this.registerForm.value;
       console.log('Form submitted:', formData);
-      
+
       // Navigate to summary page with form data
       this.router.navigate(['/summary'], {
         queryParams: {

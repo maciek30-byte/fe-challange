@@ -1,0 +1,6 @@
+<div class="spinner-overlay" *ngIf="isVisible">
+  <div class="spinner-container" [ngClass]="'spinner-' + size">
+    <div class="spinner"></div>
+    <div class="spinner-message">{{ currentMessage }}</div>
+  </div>
+</div>
