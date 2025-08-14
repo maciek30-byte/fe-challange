@@ -10,6 +10,7 @@ import { CsvFileUploadComponent } from '../shared/csv-file-upload/csv-file-uploa
 import { ModalComponent, ModalButton } from '../shared/modal/modal.component';
 import { ErrorUtils, FormError, CustomValidators } from '../../utils/error.utils';
 import { CsvParsingStore } from '../../services/csv-parsing.store';
+import { FormPersistenceService } from '../../services/form-persistence.service';
 
 @Component({
   selector: 'app-register-form',
@@ -35,6 +36,17 @@ export class RegisterFormComponent implements OnInit {
   currentlyTypingField = signal<string | null>(null); // Track which field user is currently typing in
   isProcessingCsv = signal(false); // Track CSV parsing status
   isDemoMode = signal(false); // Toggle for demo delay mode
+
+  // Services - inject first
+  private fb = inject(FormBuilder);
+  private router = inject(Router);
+  private csvParsingStore = inject(CsvParsingStore);
+  private persistenceService = inject(FormPersistenceService);
+
+  // Draft persistence signals
+  hasDraft = this.persistenceService.hasDraft;
+  showDraftNotification = signal(false);
+  draftAge = signal<string | null>(null);
 
   // Modal state signals (only for clear confirmation)
   showConfirmModal = signal(false);
@@ -73,10 +85,6 @@ export class RegisterFormComponent implements OnInit {
     return this.registerForm.valid;
   });
 
-  private fb = inject(FormBuilder);
-  private router = inject(Router);
-  private csvParsingStore = inject(CsvParsingStore);
-
   constructor() {
     // Reactive effect for CSV parsing state - no polling needed!
     effect(() => {
@@ -101,7 +109,9 @@ export class RegisterFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.initializeForm();
+    this.recoverDraftData();
     this.setupFormChangeTracking();
+    this.setupAutoSave();
   }
 
   private initializeForm(): void {
@@ -148,6 +158,48 @@ export class RegisterFormComponent implements OnInit {
     });
   }
 
+  private recoverDraftData(): void {
+    const savedData = this.persistenceService.loadFormData();
+    if (savedData) {
+      const patchData = this.persistenceService.getFormPatchData(savedData);
+      this.registerForm.patchValue(patchData);
+      
+      // Show notification about recovered draft
+      this.draftAge.set(this.persistenceService.getDraftAge());
+      this.showDraftNotification.set(true);
+      
+      // Auto-hide notification after 5 seconds
+      setTimeout(() => {
+        this.showDraftNotification.set(false);
+      }, 5000);
+    }
+  }
+
+  private setupAutoSave(): void {
+    // Auto-save form data with debounce to avoid excessive saves
+    this.registerForm.valueChanges
+      .pipe(
+        debounceTime(2000), // Wait 2 seconds after user stops typing
+        distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b))
+      )
+      .subscribe(formData => {
+        if (this.persistenceService.shouldAutoSave(formData)) {
+          // Don't save the CSV file - only text fields
+          const dataToSave = {
+            firstName: formData.firstName,
+            lastName: formData.lastName,
+            email: formData.email,
+            subscription: formData.subscription,
+            password: formData.password
+          };
+          this.persistenceService.saveFormData(dataToSave);
+        }
+      });
+  }
+
+  dismissDraftNotification(): void {
+    this.showDraftNotification.set(false);
+  }
 
   getFieldError(fieldName: string): string {
     // Don't show errors if user is currently typing in this specific field
@@ -184,6 +236,9 @@ export class RegisterFormComponent implements OnInit {
         subscription: formData.subscription
       }));
 
+      // Clear persisted draft since form is successfully submitted
+      this.persistenceService.clearFormData();
+
       // Start CSV parsing with WebWorker - store handles file reading
       if (csvFile) {
         this.isProcessingCsv.set(true);
@@ -217,6 +272,10 @@ export class RegisterFormComponent implements OnInit {
     this.showFormLevelErrors.set(false);
     this.currentlyTypingField.set(null);
     this.isFormDirty.set(false);
+    
+    // Clear persisted draft
+    this.persistenceService.clearFormData();
+    this.showDraftNotification.set(false);
   }
 
   private showClearConfirmation(): void {

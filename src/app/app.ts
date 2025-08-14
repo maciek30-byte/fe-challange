@@ -1,6 +1,6 @@
 import {Component, signal, ChangeDetectionStrategy} from '@angular/core';
 import {RouterOutlet} from '@angular/router';
-import {SpinnerComponent} from './components/shared/spinner/spinner.component';
+import {SpinnerComponent} from '../components/shared/spinner/spinner.component';
 
 @Component({
   selector: 'app-root',
