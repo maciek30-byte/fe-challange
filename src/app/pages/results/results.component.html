@@ -1,0 +1,73 @@
+<div class="results-container">
+  <div class="results-header">
+    <h1>Registration Results</h1>
+    <button type="button" class="back-btn" (click)="backToForm()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="2" 
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Back to Form
+    </button>
+  </div>
+
+  @if (formData()) {
+    <div class="form-data-section">
+      <h2>Form Information</h2>
+      <div class="form-data-grid">
+        <div class="form-field">
+          <span class="field-label">First Name:</span>
+          <span class="field-value">{{ formData()!.firstName }}</span>
+        </div>
+        <div class="form-field">
+          <span class="field-label">Last Name:</span>
+          <span class="field-value">{{ formData()!.lastName }}</span>
+        </div>
+        <div class="form-field">
+          <span class="field-label">Email:</span>
+          <span class="field-value">{{ formData()!.email }}</span>
+        </div>
+        <div class="form-field">
+          <span class="field-label">Subscription:</span>
+          <span class="field-value">{{ formData()!.subscription }}</span>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (csvData().length > 0) {
+    <div class="csv-data-section">
+      <h2>CSV Data ({{ csvData().length }} records)</h2>
+      <div class="table-container">
+        <table class="csv-table">
+          <thead>
+            <tr>
+              @for (header of getObjectKeys(csvData()[0]); track header) {
+                <th>{{ header }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (record of csvData(); track $index) {
+              <tr>
+                @for (header of getObjectKeys(record); track header) {
+                  <td>{{ getRecordValue(record, header) }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  } @else {
+    <div class="no-data">
+      <p>No CSV data available.</p>
+    </div>
+  }
+
+  @if (parsingState().status === 'error') {
+    <div class="error-section">
+      <h3>Error</h3>
+      <p class="error-message">{{ parsingState().error }}</p>
+    </div>
+  }
+</div>

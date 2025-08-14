@@ -1,8 +1,24 @@
 <div class="register-container fade-in">
   <div class="register-card slide-up-delayed">
     <header class="register-header">
-      <h1 class="register-title">Register</h1>
-      <p class="register-subtitle">Create your account to get started</p>
+      <div class="header-content">
+        <div class="title-section">
+          <h1 class="register-title">Register</h1>
+          <p class="register-subtitle">Create your account to get started</p>
+        </div>
+        <div class="demo-toggle-section">
+          <label class="demo-toggle-label">
+            <input 
+              type="checkbox" 
+              class="demo-toggle-checkbox" 
+              [checked]="isDemoMode()"
+              (change)="toggleDemoMode($event)"
+            />
+            <span class="demo-toggle-slider"></span>
+            <span class="demo-toggle-text">Demo Mode (Add Delay)</span>
+          </label>
+        </div>
+      </div>
     </header>
 
     <!-- Form-level error summary -->
@@ -93,13 +109,38 @@
 
       <!-- Action buttons -->
       <div class="form-actions">
-        <button type="submit" class="action-button primary-button">
-          Submit
+        <button type="submit" class="action-button primary-button" [disabled]="isProcessingCsv()">
+          @if (isProcessingCsv()) {
+            <svg class="loading-spinner" width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="37.699" stroke-dashoffset="37.699">
+                <animate attributeName="stroke-dashoffset" dur="1s" values="37.699;0" repeatCount="indefinite"/>
+              </circle>
+            </svg>
+            Processing CSV...
+          } @else {
+            Submit
+          }
         </button>
-        <button type="button" class="action-button secondary-button" (click)="onClear()">
+        <button type="button" class="action-button secondary-button" (click)="onClear()" [disabled]="isProcessingCsv()">
           Clear
         </button>
       </div>
+
+      @if (isProcessingCsv()) {
+        <div class="processing-message">
+          <div class="processing-content">
+            <svg class="processing-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="56.549" stroke-dashoffset="56.549">
+                <animate attributeName="stroke-dashoffset" dur="1.5s" values="56.549;0" repeatCount="indefinite"/>
+              </circle>
+            </svg>
+            <div class="processing-text">
+              <p class="processing-title">Processing your CSV file...</p>
+              <p class="processing-subtitle">This may take a few moments</p>
+            </div>
+          </div>
+        </div>
+      }
     </form>
   </div>
 </div>

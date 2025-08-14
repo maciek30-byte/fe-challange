@@ -9,6 +9,7 @@ export interface CsvRecord {
 interface WorkerMessage {
   type: 'PARSE_CSV';
   data: string;
+  demoMode?: boolean;
 }
 
 const WORKER_MESSAGE_TYPES = {
@@ -25,7 +26,7 @@ interface WorkerResponse {
 }
 
 self.addEventListener('message', (event: MessageEvent<WorkerMessage>) => {
-  const { type, data } = event.data;
+  const { type, data, demoMode } = event.data;
 
   if (type === 'PARSE_CSV') {
     // Send parsing started
@@ -34,9 +35,7 @@ self.addEventListener('message', (event: MessageEvent<WorkerMessage>) => {
     // Send parsing in progress
     self.postMessage({ type: WORKER_MESSAGE_TYPES.PARSING });
     
-    // DEMO PURPOSE: Add 3-second delay to simulate real parsing time
-    // This setTimeout is only for demonstration and should be removed in production
-    setTimeout(() => {
+    const processCsv = () => {
       try {
         const parsedData = parseCSV(data);
         const response: WorkerResponse = {
@@ -51,7 +50,16 @@ self.addEventListener('message', (event: MessageEvent<WorkerMessage>) => {
         };
         self.postMessage(response);
       }
-    }, 3000); // 3 seconds delay for demo purposes
+    };
+
+    // Add delay only in demo mode
+    if (demoMode) {
+      // 3-second delay for demo purposes
+      setTimeout(processCsv, 3000);
+    } else {
+      // Process immediately in normal mode
+      processCsv();
+    }
   }
 });
 

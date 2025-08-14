@@ -74,7 +74,7 @@ export class CsvParsingStore {
     });
   }
 
-  parseCSV(csvContent: string): void {
+  parseCSV(csvContent: string, demoMode: boolean = false): void {
     if (!this.worker) {
       this._state.set({
         status: 'error',
@@ -86,7 +86,8 @@ export class CsvParsingStore {
 
     this.worker.postMessage({
       type: 'PARSE_CSV',
-      data: csvContent
+      data: csvContent,
+      demoMode: demoMode
     });
   }
 

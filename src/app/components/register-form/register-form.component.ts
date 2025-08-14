@@ -9,6 +9,7 @@ import { DropdownComponent, DropdownOption } from '../shared/base-dropdown/dropd
 import { CsvFileUploadComponent } from '../shared/csv-file-upload/csv-file-upload.component';
 import { ModalComponent, ModalButton } from '../shared/modal/modal.component';
 import { ErrorUtils, FormError, CustomValidators } from '../../utils/error.utils';
+import { CsvParsingStore } from '../../services/csv-parsing.store';
 
 @Component({
   selector: 'app-register-form',
@@ -31,6 +32,8 @@ export class RegisterFormComponent implements OnInit {
   showFieldErrors = signal(false); // For individual field errors (debounce)
   showFormLevelErrors = signal(false); // For form summary errors (submit only)
   currentlyTypingField = signal<string | null>(null); // Track which field user is currently typing in
+  isProcessingCsv = signal(false); // Track CSV parsing status
+  isDemoMode = signal(false); // Toggle for demo delay mode
 
   // Modal state signals (only for clear confirmation)
   showConfirmModal = signal(false);
@@ -71,12 +74,14 @@ export class RegisterFormComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private router: Router
+    private router: Router,
+    private csvParsingStore: CsvParsingStore
   ) {}
 
   ngOnInit(): void {
     this.initializeForm();
     this.setupFormChangeTracking();
+    this.setupCsvParsingListener();
   }
 
   private initializeForm(): void {
@@ -90,7 +95,7 @@ export class RegisterFormComponent implements OnInit {
         Validators.minLength(8),
         CustomValidators.passwordStrength
       ]],
-      csvFile: [''] // Temporarily no validation for CSV file
+      csvFile: ['', [Validators.required]] // CSV file is required
     });
   }
 
@@ -123,6 +128,34 @@ export class RegisterFormComponent implements OnInit {
     });
   }
 
+  private setupCsvParsingListener(): void {
+    // Listen to CSV parsing state changes using effect
+    this.csvParsingStore.state().status; // Trigger reactivity
+    
+    // Check parsing state periodically or use a better reactive approach
+    const checkParsingState = () => {
+      const state = this.csvParsingStore.state();
+      
+      if (state.status === 'completed' && state.data) {
+        console.log('CSV parsing completed, navigating to results...');
+        // Navigate to results page after successful parsing
+        this.router.navigate(['/results']);
+      } else if (state.status === 'error') {
+        console.error('CSV parsing error:', state.error);
+        // You might want to show an error message to the user here
+      } else if (state.status === 'parsing' || state.status === 'parsing_started') {
+        // Continue checking
+        setTimeout(checkParsingState, 100);
+      }
+    };
+
+    // Start checking when parsing begins
+    const currentState = this.csvParsingStore.state();
+    if (currentState.status !== 'idle') {
+      checkParsingState();
+    }
+  }
+
   getFieldError(fieldName: string): string {
     // Don't show errors if user is currently typing in this specific field
     if (this.currentlyTypingField() === fieldName) return '';
@@ -145,20 +178,57 @@ export class RegisterFormComponent implements OnInit {
 
     if (this.registerForm.valid) {
       const formData = this.registerForm.value;
+      const csvFile = formData.csvFile as File;
+      
       console.log('Form submitted:', formData);
+      console.log('Starting CSV parsing...');
 
-      // Navigate to summary page with form data
-      this.router.navigate(['/summary'], {
-        queryParams: {
-          firstName: formData.firstName,
-          lastName: formData.lastName,
-          email: formData.email,
-          subscription: formData.subscription
-        }
-      });
+      // Store form data for later use
+      sessionStorage.setItem('formData', JSON.stringify({
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        subscription: formData.subscription
+      }));
+
+      // Start CSV parsing with WebWorker
+      if (csvFile) {
+        this.isProcessingCsv.set(true);
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const csvContent = e.target?.result as string;
+          this.csvParsingStore.parseCSV(csvContent, this.isDemoMode());
+          // Start monitoring parsing progress
+          this.monitorParsingProgress();
+        };
+        reader.readAsText(csvFile);
+      }
     } else {
       console.log('Form has errors - check the error summary above');
     }
+  }
+
+  private monitorParsingProgress(): void {
+    const checkParsingState = () => {
+      const state = this.csvParsingStore.state();
+      
+      if (state.status === 'completed' && state.data) {
+        console.log('CSV parsing completed, navigating to results...');
+        this.isProcessingCsv.set(false);
+        // Navigate to results page after successful parsing
+        this.router.navigate(['/results']);
+      } else if (state.status === 'error') {
+        console.error('CSV parsing error:', state.error);
+        this.isProcessingCsv.set(false);
+        // You might want to show an error message to the user here
+      } else if (state.status === 'parsing' || state.status === 'parsing_started') {
+        // Continue checking
+        setTimeout(checkParsingState, 100);
+      }
+    };
+
+    // Start checking immediately
+    setTimeout(checkParsingState, 100);
   }
 
   private markAllFieldsAsDirty(): void {
@@ -209,5 +279,10 @@ export class RegisterFormComponent implements OnInit {
 
   onCloseModal(): void {
     this.showConfirmModal.set(false);
+  }
+
+  toggleDemoMode(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    this.isDemoMode.set(target.checked);
   }
 }

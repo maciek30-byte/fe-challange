@@ -111,17 +111,6 @@ export class CsvFileUploadComponent implements ControlValueAccessor {
     return null;
   }
 
-  processFile(): void {
-    const file = this.selectedFile();
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const csvContent = e.target?.result as string;
-      this.csvParsingStore.parseCSV(csvContent);
-    };
-    reader.readAsText(file);
-  }
 
   getFileName(): string {
     const file = this.selectedFile();
