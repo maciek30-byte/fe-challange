@@ -19,11 +19,11 @@ const WORKER_MESSAGE_TYPES = {
   PARSING_ERROR: 'PARSING_ERROR'
 } as const;
 
-interface WorkerResponse {
-  type: typeof WORKER_MESSAGE_TYPES[keyof typeof WORKER_MESSAGE_TYPES];
-  data?: CsvRecord[];
-  error?: string;
-}
+export type WorkerResponse = 
+  | { type: 'PARSING_STARTED' }
+  | { type: 'PARSING' }
+  | { type: 'PARSING_COMPLETED'; data: CsvRecord[] }
+  | { type: 'PARSING_ERROR'; error: string };
 
 self.addEventListener('message', (event: MessageEvent<WorkerMessage>) => {
   const { type, data, demoMode } = event.data;
@@ -91,16 +91,22 @@ function parseCSV(csvContent: string): CsvRecord[] {
       throw new Error(`Row ${i} has incorrect number of columns`);
     }
 
-    const record: any = {};
+    const record: Partial<CsvRecord> = {};
     headers.forEach((header, index) => {
       if (header === 'Age') {
         const age = parseInt(values[index]);
         if (isNaN(age)) {
           throw new Error(`Invalid age value in row ${i}: ${values[index]}`);
         }
-        record[header] = age;
-      } else {
-        record[header] = values[index];
+        record.Age = age;
+      } else if (header === 'Name') {
+        record.Name = values[index];
+      } else if (header === 'Surname') {
+        record.Surname = values[index];
+      } else if (header === 'City') {
+        record.City = values[index];
+      } else if (header === 'Address') {
+        record.Address = values[index];
       }
     });
 

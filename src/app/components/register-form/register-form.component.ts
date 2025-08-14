@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit, computed, signal, effect } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -76,12 +76,31 @@ export class RegisterFormComponent implements OnInit {
     private fb: FormBuilder,
     private router: Router,
     private csvParsingStore: CsvParsingStore
-  ) {}
+  ) {
+    // Reactive effect for CSV parsing state - no polling needed!
+    effect(() => {
+      const state = this.csvParsingStore.state();
+      
+      switch (state.status) {
+        case 'completed':
+          if (state.data) {
+            console.log('CSV parsing completed, navigating to results...');
+            this.isProcessingCsv.set(false);
+            this.router.navigate(['/results']);
+          }
+          break;
+        case 'error':
+          console.error('CSV parsing error:', state.error);
+          this.isProcessingCsv.set(false);
+          // Could show user-friendly error message here
+          break;
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.initializeForm();
     this.setupFormChangeTracking();
-    this.setupCsvParsingListener();
   }
 
   private initializeForm(): void {
@@ -128,33 +147,6 @@ export class RegisterFormComponent implements OnInit {
     });
   }
 
-  private setupCsvParsingListener(): void {
-    // Listen to CSV parsing state changes using effect
-    this.csvParsingStore.state().status; // Trigger reactivity
-    
-    // Check parsing state periodically or use a better reactive approach
-    const checkParsingState = () => {
-      const state = this.csvParsingStore.state();
-      
-      if (state.status === 'completed' && state.data) {
-        console.log('CSV parsing completed, navigating to results...');
-        // Navigate to results page after successful parsing
-        this.router.navigate(['/results']);
-      } else if (state.status === 'error') {
-        console.error('CSV parsing error:', state.error);
-        // You might want to show an error message to the user here
-      } else if (state.status === 'parsing' || state.status === 'parsing_started') {
-        // Continue checking
-        setTimeout(checkParsingState, 100);
-      }
-    };
-
-    // Start checking when parsing begins
-    const currentState = this.csvParsingStore.state();
-    if (currentState.status !== 'idle') {
-      checkParsingState();
-    }
-  }
 
   getFieldError(fieldName: string): string {
     // Don't show errors if user is currently typing in this specific field
@@ -191,45 +183,17 @@ export class RegisterFormComponent implements OnInit {
         subscription: formData.subscription
       }));
 
-      // Start CSV parsing with WebWorker
+      // Start CSV parsing with WebWorker - store handles file reading
       if (csvFile) {
         this.isProcessingCsv.set(true);
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const csvContent = e.target?.result as string;
-          this.csvParsingStore.parseCSV(csvContent, this.isDemoMode());
-          // Start monitoring parsing progress
-          this.monitorParsingProgress();
-        };
-        reader.readAsText(csvFile);
+        this.csvParsingStore.parseFile(csvFile, this.isDemoMode());
+        // Effect will automatically handle state changes - no polling needed!
       }
     } else {
       console.log('Form has errors - check the error summary above');
     }
   }
 
-  private monitorParsingProgress(): void {
-    const checkParsingState = () => {
-      const state = this.csvParsingStore.state();
-      
-      if (state.status === 'completed' && state.data) {
-        console.log('CSV parsing completed, navigating to results...');
-        this.isProcessingCsv.set(false);
-        // Navigate to results page after successful parsing
-        this.router.navigate(['/results']);
-      } else if (state.status === 'error') {
-        console.error('CSV parsing error:', state.error);
-        this.isProcessingCsv.set(false);
-        // You might want to show an error message to the user here
-      } else if (state.status === 'parsing' || state.status === 'parsing_started') {
-        // Continue checking
-        setTimeout(checkParsingState, 100);
-      }
-    };
-
-    // Start checking immediately
-    setTimeout(checkParsingState, 100);
-  }
 
   private markAllFieldsAsDirty(): void {
     Object.keys(this.registerForm.controls).forEach(key => {

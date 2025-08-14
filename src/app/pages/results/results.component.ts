@@ -63,11 +63,11 @@ export class ResultsComponent implements OnInit {
     this.router.navigate(['/register']);
   }
 
-  getObjectKeys(obj: any): string[] {
+  getObjectKeys(obj: CsvRecord): string[] {
     return Object.keys(obj);
   }
 
-  getRecordValue(record: CsvRecord, key: string): any {
-    return (record as any)[key];
+  getRecordValue(record: CsvRecord, key: string): string | number {
+    return record[key as keyof CsvRecord];
   }
 }

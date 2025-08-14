@@ -8,7 +8,7 @@ export const routes: Routes = [
   },
   {
     path: 'register',
-    loadComponent: () => import('./components/register-form/register-form.component').then(m => m.RegisterFormComponent)
+    loadComponent: () => import('./pages/register/register.component').then(m => m.RegisterPageComponent)
   },
   {
     path: 'summary',

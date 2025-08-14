@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { CsvRecord } from '../workers/csv-parser.worker';
+import { CsvRecord, WorkerResponse } from '../workers/csv-parser.worker';
 
 export interface ParsingState {
   status: 'idle' | 'parsing_started' | 'parsing' | 'completed' | 'error';
@@ -28,10 +28,10 @@ export class CsvParsingStore {
     }
   }
 
-  private handleWorkerMessage(event: MessageEvent): void {
-    const { type, data, error } = event.data;
+  private handleWorkerMessage(event: MessageEvent<WorkerResponse>): void {
+    const data = event.data;
 
-    switch (type) {
+    switch (data.type) {
       case 'PARSING_STARTED':
         this._state.set({
           status: 'parsing_started',
@@ -51,7 +51,7 @@ export class CsvParsingStore {
       case 'PARSING_COMPLETED':
         this._state.set({
           status: 'completed',
-          data: data,
+          data: data.data,
           error: undefined
         });
         break;
@@ -60,7 +60,7 @@ export class CsvParsingStore {
         this._state.set({
           status: 'error',
           data: undefined,
-          error: error
+          error: data.error
         });
         break;
     }
@@ -74,6 +74,52 @@ export class CsvParsingStore {
     });
   }
 
+  parseFile(file: File, demoMode: boolean = false): void {
+    if (!this.worker) {
+      this._state.set({
+        status: 'error',
+        data: undefined,
+        error: 'Web Worker not available'
+      });
+      return;
+    }
+
+    // Reset state to idle before starting
+    this._state.set({ status: 'idle' });
+
+    // Read file using FileReader
+    const reader = new FileReader();
+    
+    reader.onload = (event) => {
+      const csvContent = event.target?.result as string;
+      if (csvContent) {
+        this.worker!.postMessage({
+          type: 'PARSE_CSV',
+          data: csvContent,
+          demoMode: demoMode
+        });
+      } else {
+        this._state.set({
+          status: 'error',
+          data: undefined,
+          error: 'Failed to read file content'
+        });
+      }
+    };
+
+    reader.onerror = () => {
+      this._state.set({
+        status: 'error',
+        data: undefined,
+        error: 'Error reading file'
+      });
+    };
+
+    // Start reading the file
+    reader.readAsText(file);
+  }
+
+  // Keep backward compatibility method (can be deprecated later)
   parseCSV(csvContent: string, demoMode: boolean = false): void {
     if (!this.worker) {
       this._state.set({

@@ -1,7 +1,6 @@
-import { Component, Input, forwardRef, signal, inject } from '@angular/core';
+import { Component, Input, forwardRef, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { CsvParsingStore } from '../../../services/csv-parsing.store';
 
 @Component({
   selector: 'app-file-upload',
@@ -26,7 +25,6 @@ export class CsvFileUploadComponent implements ControlValueAccessor {
   isDragOver = signal(false);
   validationError = signal<string>('');
 
-  private csvParsingStore = inject(CsvParsingStore);
   private onChange = (file: File | null) => {};
   private onTouched = () => {};
 
