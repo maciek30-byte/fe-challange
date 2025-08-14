@@ -12,13 +12,13 @@ interface FormData {
 }
 
 @Component({
-  selector: 'app-results',
-  templateUrl: './results.component.html',
-  styleUrl: './results.component.css',
+  selector: 'app-results-display',
+  templateUrl: './results-display.component.html',
+  styleUrl: './results-display.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule]
 })
-export class ResultsComponent implements OnInit {
+export class ResultsDisplayComponent implements OnInit {
   formData = signal<FormData | null>(null);
   csvData = signal<CsvRecord[]>([]);
   parsingState = signal<ParsingState>({ status: 'idle' });
@@ -26,7 +26,6 @@ export class ResultsComponent implements OnInit {
   private csvParsingStore = inject(CsvParsingStore);
   private router = inject(Router);
 
-  constructor() {}
 
   ngOnInit(): void {
     this.loadFormData();
@@ -38,7 +37,6 @@ export class ResultsComponent implements OnInit {
     if (storedFormData) {
       this.formData.set(JSON.parse(storedFormData));
     } else {
-      // If no form data, redirect back to register
       this.router.navigate(['/register']);
     }
   }
@@ -46,19 +44,17 @@ export class ResultsComponent implements OnInit {
   private loadCsvData(): void {
     const state = this.csvParsingStore.state();
     this.parsingState.set(state);
-    
+
     if (state.status === 'completed' && state.data) {
       this.csvData.set(state.data);
     } else if (state.status === 'error') {
       console.error('CSV parsing error:', state.error);
     } else {
-      // If parsing not completed, redirect back to register
       this.router.navigate(['/register']);
     }
   }
 
   backToForm(): void {
-    // Clear stored data and go back to form
     sessionStorage.removeItem('formData');
     this.csvParsingStore.reset();
     this.router.navigate(['/register']);

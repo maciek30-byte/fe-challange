@@ -1,4 +1,4 @@
-import { Component, forwardRef, input, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, forwardRef, input, signal, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
@@ -19,7 +19,7 @@ import { CommonModule } from '@angular/common';
 export class TextInputComponent implements ControlValueAccessor {
   label = input('');
   placeholder = input('');
-  type = input<'text' | 'email' | 'password'>('text');
+  @Input() type: 'text' | 'email' | 'password' = 'text';
   errorMessage = input('');
   disabled = input(false);
 

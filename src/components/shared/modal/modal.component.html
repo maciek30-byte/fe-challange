@@ -2,7 +2,7 @@
   <div class="modal-backdrop" (click)="onBackdropClick()">
     <div class="modal-container" (click)="$event.stopPropagation()">
       <div class="modal-header">
-        <div class="modal-icon" [class]="type()">
+        <div class="modal-icon" [class]="type">
           {{ getIcon() }}
         </div>
         <h3 class="modal-title">{{ title() }}</h3>

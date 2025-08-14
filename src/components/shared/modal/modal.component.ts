@@ -1,4 +1,4 @@
-import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export interface ModalButton {
@@ -19,7 +19,7 @@ export class ModalComponent {
   title = input('');
   message = input('');
   buttons = input<ModalButton[]>([]);
-  type = input<'info' | 'warning' | 'error' | 'confirm'>('info');
+  @Input() type: 'info' | 'warning' | 'error' | 'confirm' = 'info';
   
   closeModal = output<void>();
 
@@ -33,7 +33,7 @@ export class ModalComponent {
   }
 
   getIcon(): string {
-    switch (this.type()) {
+    switch (this.type) {
       case 'warning':
         return '⚠️';
       case 'error':

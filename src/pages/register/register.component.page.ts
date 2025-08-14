@@ -3,8 +3,8 @@ import { RegisterFormComponent } from '../../components/register-form/register-f
 
 @Component({
   selector: 'app-register-page',
-  templateUrl: './register.component.html',
-  styleUrl: './register.component.css',
+  templateUrl: './register.component.page.html',
+  styleUrl: './register.component.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RegisterFormComponent]
 })

@@ -1,16 +1,17 @@
-import { Component, OnInit, computed, signal, effect, inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { CommonModule } from '@angular/common';
+import {ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, signal} from '@angular/core';
+import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import {Router} from '@angular/router';
+import {debounceTime, distinctUntilChanged} from 'rxjs/operators';
+import {CommonModule} from '@angular/common';
 
-import { TextInputComponent } from '../shared/base-text-input/text-input.component';
-import { DropdownComponent, DropdownOption } from '../shared/base-dropdown/dropdown.component';
-import { CsvFileUploadComponent } from '../shared/csv-file-upload/csv-file-upload.component';
-import { ModalComponent, ModalButton } from '../shared/modal/modal.component';
-import { ErrorUtils, FormError, CustomValidators } from '../../utils/error.utils';
-import { CsvParsingStore } from '../../services/csv-parsing.store';
-import { FormPersistenceService } from '../../services/form-persistence.service';
+import {TextInputComponent} from '../shared/base-text-input/text-input.component';
+import {DropdownComponent, DropdownOption} from '../shared/base-dropdown/dropdown.component';
+import {CsvFileUploadComponent} from '../shared/csv-file-upload/csv-file-upload.component';
+import {ModalButton, ModalComponent} from '../shared/modal/modal.component';
+import { ErrorUtils} from '../../utils/error.utils';
+import {CsvParsingStore} from '../../services/csv-parsing.store';
+import {FormPersistenceService} from '../../services/form-persistence.service';
+import {RegisterFormValidators} from './register-form-validators/register-form-validators';
 
 @Component({
   selector: 'app-register-form',
@@ -89,7 +90,7 @@ export class RegisterFormComponent implements OnInit {
     // Reactive effect for CSV parsing state - no polling needed!
     effect(() => {
       const state = this.csvParsingStore.state();
-      
+
       switch (state.status) {
         case 'completed':
           if (state.data) {
@@ -123,7 +124,7 @@ export class RegisterFormComponent implements OnInit {
       password: ['', [
         Validators.required,
         Validators.minLength(8),
-        CustomValidators.passwordStrength
+        RegisterFormValidators.passwordStrength
       ]],
       csvFile: ['', [Validators.required]] // CSV file is required
     });
@@ -163,11 +164,11 @@ export class RegisterFormComponent implements OnInit {
     if (savedData) {
       const patchData = this.persistenceService.getFormPatchData(savedData);
       this.registerForm.patchValue(patchData);
-      
+
       // Show notification about recovered draft
       this.draftAge.set(this.persistenceService.getDraftAge());
       this.showDraftNotification.set(true);
-      
+
       // Auto-hide notification after 5 seconds
       setTimeout(() => {
         this.showDraftNotification.set(false);
@@ -224,7 +225,7 @@ export class RegisterFormComponent implements OnInit {
     if (this.registerForm.valid) {
       const formData = this.registerForm.value;
       const csvFile = formData.csvFile as File;
-      
+
       console.log('Form submitted:', formData);
       console.log('Starting CSV parsing...');
 
@@ -272,7 +273,7 @@ export class RegisterFormComponent implements OnInit {
     this.showFormLevelErrors.set(false);
     this.currentlyTypingField.set(null);
     this.isFormDirty.set(false);
-    
+
     // Clear persisted draft
     this.persistenceService.clearFormData();
     this.showDraftNotification.set(false);

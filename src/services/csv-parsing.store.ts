@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, DestroyRef, inject } from '@angular/core';
 import { CsvRecord, WorkerResponse } from '../workers/csv-parser.worker';
 
 export interface ParsingState {
@@ -6,6 +6,8 @@ export interface ParsingState {
   data?: CsvRecord[];
   error?: string;
 }
+
+//@TODO Should be consider if we need it in whole app scope, maybe local component scope will be better fit if requirements are final
 
 @Injectable({
   providedIn: 'root'
@@ -16,8 +18,16 @@ export class CsvParsingStore {
 
   readonly state = this._state.asReadonly();
 
+  private destroyRef = inject(DestroyRef);
+
   constructor() {
     this.initializeWorker();
+
+    this.destroyRef.onDestroy(() => {
+      if (this.worker) {
+        this.worker.terminate();
+      }
+    });
   }
 
   private initializeWorker(): void {
@@ -47,7 +57,7 @@ export class CsvParsingStore {
           error: undefined
         });
         break;
-      
+
       case 'PARSING_COMPLETED':
         this._state.set({
           status: 'completed',
@@ -55,7 +65,7 @@ export class CsvParsingStore {
           error: undefined
         });
         break;
-      
+
       case 'PARSING_ERROR':
         this._state.set({
           status: 'error',
@@ -84,12 +94,10 @@ export class CsvParsingStore {
       return;
     }
 
-    // Reset state to idle before starting
     this._state.set({ status: 'idle' });
 
-    // Read file using FileReader
     const reader = new FileReader();
-    
+
     reader.onload = (event) => {
       const csvContent = event.target?.result as string;
       if (csvContent) {
@@ -115,35 +123,9 @@ export class CsvParsingStore {
       });
     };
 
-    // Start reading the file
     reader.readAsText(file);
   }
-
-  // Keep backward compatibility method (can be deprecated later)
-  parseCSV(csvContent: string, demoMode: boolean = false): void {
-    if (!this.worker) {
-      this._state.set({
-        status: 'error',
-        data: undefined,
-        error: 'Web Worker not available'
-      });
-      return;
-    }
-
-    this.worker.postMessage({
-      type: 'PARSE_CSV',
-      data: csvContent,
-      demoMode: demoMode
-    });
-  }
-
   reset(): void {
     this._state.set({ status: 'idle' });
-  }
-
-  ngOnDestroy(): void {
-    if (this.worker) {
-      this.worker.terminate();
-    }
   }
 }

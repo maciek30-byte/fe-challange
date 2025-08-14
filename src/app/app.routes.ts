@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { RegisterPageComponent } from '../pages/register/register.component';
+import { RegisterPageComponent } from '../pages/register/register.component.page';
 
 export const routes: Routes = [
   {
@@ -13,6 +13,6 @@ export const routes: Routes = [
   },
   {
     path: 'results',
-    loadComponent: () => import('../pages/results/results.component').then(m => m.ResultsComponent)
+    loadComponent: () => import('../pages/results/results.component.page').then(m => m.ResultsComponentPage)
   }
 ];
