@@ -1,4 +1,4 @@
-import { Component, Input, forwardRef, signal } from '@angular/core';
+import { Component, forwardRef, signal, input, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
   selector: 'app-file-upload',
   templateUrl: './csv-file-upload.component.html',
   styleUrl: './csv-file-upload.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
   providers: [
     {
@@ -16,10 +17,10 @@ import { CommonModule } from '@angular/common';
   ]
 })
 export class CsvFileUploadComponent implements ControlValueAccessor {
-  @Input() label = '';
-  @Input() accept = '.csv';
-  @Input() errorMessage = '';
-  @Input() maxSizeInMB = 10;
+  label = input('');
+  accept = input('.csv');
+  errorMessage = input('');
+  maxSizeInMB = input(10);
 
   selectedFile = signal<File | null>(null);
   isDragOver = signal(false);
@@ -96,9 +97,9 @@ export class CsvFileUploadComponent implements ControlValueAccessor {
     }
 
     // Check file size
-    const maxSizeInBytes = this.maxSizeInMB * 1024 * 1024;
+    const maxSizeInBytes = this.maxSizeInMB() * 1024 * 1024;
     if (file.size > maxSizeInBytes) {
-      return `File size too large. Maximum allowed size is ${this.maxSizeInMB}MB`;
+      return `File size too large. Maximum allowed size is ${this.maxSizeInMB()}MB`;
     }
 
     // Check if file is empty

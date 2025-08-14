@@ -1,4 +1,4 @@
-import { Component, Input, forwardRef, input, signal } from '@angular/core';
+import { Component, forwardRef, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
@@ -11,6 +11,7 @@ export interface DropdownOption {
   selector: 'app-dropdown',
   templateUrl: './dropdown.component.html',
   styleUrl: './dropdown.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
   providers: [
     {
@@ -21,10 +22,10 @@ export interface DropdownOption {
   ]
 })
 export class DropdownComponent implements ControlValueAccessor {
-  @Input() label = '';
-  @Input() placeholder = 'Select an option';
-  @Input() options: DropdownOption[] = [];
-  @Input() errorMessage = '';
+  label = input('');
+  placeholder = input('Select an option');
+  options = input<DropdownOption[]>([]);
+  errorMessage = input('');
   disabled = input(false);
 
   value = signal('');
@@ -69,7 +70,7 @@ export class DropdownComponent implements ControlValueAccessor {
   }
 
   getSelectedLabel(): string {
-    const selectedOption = this.options.find(option => option.value === this.value());
-    return selectedOption ? selectedOption.label : this.placeholder;
+    const selectedOption = this.options().find(option => option.value === this.value());
+    return selectedOption ? selectedOption.label : this.placeholder();
   }
 }

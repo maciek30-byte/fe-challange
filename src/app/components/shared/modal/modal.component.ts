@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export interface ModalButton {
@@ -11,16 +11,17 @@ export interface ModalButton {
   selector: 'app-modal',
   templateUrl: './modal.component.html',
   styleUrl: './modal.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule]
 })
 export class ModalComponent {
-  @Input() isOpen = false;
-  @Input() title = '';
-  @Input() message = '';
-  @Input() buttons: ModalButton[] = [];
-  @Input() type: 'info' | 'warning' | 'error' | 'confirm' = 'info';
+  isOpen = input(false);
+  title = input('');
+  message = input('');
+  buttons = input<ModalButton[]>([]);
+  type = input<'info' | 'warning' | 'error' | 'confirm'>('info');
   
-  @Output() closeModal = new EventEmitter<void>();
+  closeModal = output<void>();
 
   onBackdropClick(): void {
     this.closeModal.emit();
@@ -32,7 +33,7 @@ export class ModalComponent {
   }
 
   getIcon(): string {
-    switch (this.type) {
+    switch (this.type()) {
       case 'warning':
         return '⚠️';
       case 'error':

@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { CsvParsingStore, ParsingState } from '../../services/csv-parsing.store';
@@ -15,6 +15,7 @@ interface FormData {
   selector: 'app-results',
   templateUrl: './results.component.html',
   styleUrl: './results.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule]
 })
 export class ResultsComponent implements OnInit {
@@ -22,10 +23,10 @@ export class ResultsComponent implements OnInit {
   csvData = signal<CsvRecord[]>([]);
   parsingState = signal<ParsingState>({ status: 'idle' });
 
-  constructor(
-    private csvParsingStore: CsvParsingStore,
-    private router: Router
-  ) {}
+  private csvParsingStore = inject(CsvParsingStore);
+  private router = inject(Router);
+
+  constructor() {}
 
   ngOnInit(): void {
     this.loadFormData();

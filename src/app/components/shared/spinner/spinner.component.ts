@@ -1,4 +1,4 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, input, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CsvParsingStore } from '../../../services/csv-parsing.store';
 
@@ -6,11 +6,12 @@ import { CsvParsingStore } from '../../../services/csv-parsing.store';
   selector: 'app-spinner',
   templateUrl: './spinner.component.html',
   styleUrl: './spinner.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule]
 })
 export class SpinnerComponent {
-  @Input() message = 'Processing...';
-  @Input() size: 'small' | 'medium' | 'large' = 'medium';
+  message = input('Processing...');
+  size = input<'small' | 'medium' | 'large'>('medium');
   
   private csvParsingStore = inject(CsvParsingStore);
   
@@ -26,6 +27,6 @@ export class SpinnerComponent {
     } else if (status === 'parsing') {
       return 'Parsing CSV data...';
     }
-    return this.message;
+    return this.message();
   }
 }

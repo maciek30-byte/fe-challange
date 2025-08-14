@@ -1,4 +1,4 @@
-import { Component, Input, forwardRef, input, signal } from '@angular/core';
+import { Component, forwardRef, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
   selector: 'app-text-input',
   templateUrl: './text-input.component.html',
   styleUrl: './text-input.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
   providers: [
     {
@@ -16,10 +17,10 @@ import { CommonModule } from '@angular/common';
   ]
 })
 export class TextInputComponent implements ControlValueAccessor {
-  @Input() label = '';
-  @Input() placeholder = '';
-  @Input() type: 'text' | 'email' | 'password' = 'text';
-  @Input() errorMessage = '';
+  label = input('');
+  placeholder = input('');
+  type = input<'text' | 'email' | 'password'>('text');
+  errorMessage = input('');
   disabled = input(false);
 
   value = signal('');

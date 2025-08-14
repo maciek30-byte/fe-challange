@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, signal, effect } from '@angular/core';
+import { Component, OnInit, computed, signal, effect, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -15,6 +15,7 @@ import { CsvParsingStore } from '../../services/csv-parsing.store';
   selector: 'app-register-form',
   templateUrl: './register-form.component.html',
   styleUrl: './register-form.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     ReactiveFormsModule,
@@ -72,11 +73,11 @@ export class RegisterFormComponent implements OnInit {
     return this.registerForm.valid;
   });
 
-  constructor(
-    private fb: FormBuilder,
-    private router: Router,
-    private csvParsingStore: CsvParsingStore
-  ) {
+  private fb = inject(FormBuilder);
+  private router = inject(Router);
+  private csvParsingStore = inject(CsvParsingStore);
+
+  constructor() {
     // Reactive effect for CSV parsing state - no polling needed!
     effect(() => {
       const state = this.csvParsingStore.state();

@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 
@@ -22,6 +22,7 @@ interface CsvRecord {
   selector: 'app-summary',
   templateUrl: './summary.component.html',
   styleUrl: './summary.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule]
 })
 export class SummaryComponent implements OnInit {
@@ -40,10 +41,10 @@ export class SummaryComponent implements OnInit {
     'pro': 'Pro Plan'
   };
 
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router
-  ) {}
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+
+  constructor() {}
 
   ngOnInit(): void {
     this.loadFormData();
