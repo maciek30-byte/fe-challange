@@ -1,15 +1,8 @@
 import { Component, OnInit, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { CsvParsingStore, ParsingState } from '../../services/csv-parsing.store';
+import { CsvParsingStore, ParsingState, FormData } from '../../services/csv-parsing.store';
 import { CsvRecord } from '../../workers/csv-parser.worker';
-
-interface FormData {
-  firstName: string;
-  lastName: string;
-  email: string;
-  subscription: string;
-}
 
 @Component({
   selector: 'app-results-display',
@@ -28,22 +21,19 @@ export class ResultsDisplayComponent implements OnInit {
 
 
   ngOnInit(): void {
-    this.loadFormData();
-    this.loadCsvData();
+    this.loadData();
   }
 
-  private loadFormData(): void {
-    const storedFormData = sessionStorage.getItem('formData');
-    if (storedFormData) {
-      this.formData.set(JSON.parse(storedFormData));
-    } else {
-      this.router.navigate(['/register']);
-    }
-  }
-
-  private loadCsvData(): void {
+  private loadData(): void {
     const state = this.csvParsingStore.state();
     this.parsingState.set(state);
+
+    if (state.formData) {
+      this.formData.set(state.formData);
+    } else {
+      this.router.navigate(['/register']);
+      return;
+    }
 
     if (state.status === 'completed' && state.data) {
       this.csvData.set(state.data);
@@ -55,7 +45,6 @@ export class ResultsDisplayComponent implements OnInit {
   }
 
   backToForm(): void {
-    sessionStorage.removeItem('formData');
     this.csvParsingStore.reset();
     this.router.navigate(['/register']);
   }
@@ -70,4 +59,3 @@ export class ResultsDisplayComponent implements OnInit {
 }
 
 //@TODO ADD UNIT TEST
-//@TODO MOVE MOVE FROM SESSION SOTRE FORM DATA TO PAR

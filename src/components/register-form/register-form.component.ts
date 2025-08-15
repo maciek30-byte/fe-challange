@@ -173,18 +173,16 @@ export class RegisterFormComponent implements OnInit {
       const formData = this.registerForm.value;
       const csvFile = this.registerForm.controls.csvFile.value as File | null;
 
-      this.persistenceService.saveSessionFormData({
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        email: formData.email,
-        subscription: formData.subscription
-      });
-
       this.persistenceService.clearFormData();
 
       if (csvFile) {
         this.isProcessingCsv.set(true);
-        this.csvParsingStore.parseFile(csvFile, this.isDemoMode());
+        this.csvParsingStore.submitFormData({
+          firstName: formData.firstName!,
+          lastName: formData.lastName!,
+          email: formData.email!,
+          subscription: formData.subscription!
+        }, csvFile, this.isDemoMode());
       }
     }
   }

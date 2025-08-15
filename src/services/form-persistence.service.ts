@@ -13,7 +13,6 @@ export interface PersistedFormData {
 })
 export class FormPersistenceService {
   private readonly STORAGE_KEY = 'airo_register_form_draft';
-  private readonly SESSION_KEY = 'formData';
   private readonly MAX_AGE_HOURS = 24;
 
   hasDraft = signal<boolean>(false);
@@ -77,14 +76,6 @@ export class FormPersistenceService {
     if (savedData.email) patchData.email = savedData.email;
     if (savedData.subscription) patchData.subscription = savedData.subscription;
     return patchData;
-  }
-
-  saveSessionFormData(data: unknown): void {
-    try {
-      sessionStorage.setItem(this.SESSION_KEY, JSON.stringify(data));
-    } catch (error) {
-      console.warn('Failed to save session form data:', error);
-    }
   }
 
   private isDataExpired(timestamp: number): boolean {
