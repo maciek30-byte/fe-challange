@@ -74,5 +74,17 @@ describe('RegisterFormComponent - CSV Store Integration', () => {
 
       expect(mockPersistenceService.clearFormData).toHaveBeenCalled();
     });
+
+    it('should not submit when CSV file validation fails', () => {
+      const invalidFile = new File(['test'], 'test.txt', { type: 'text/plain' });
+      component.registerForm.patchValue({
+        csvFile: invalidFile
+      });
+      component.registerForm.updateValueAndValidity();
+
+      component.onSubmit();
+
+      expect(mockCsvParsingStore.submitFormData).not.toHaveBeenCalled();
+    });
   });
 });

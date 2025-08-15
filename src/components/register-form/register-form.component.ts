@@ -21,8 +21,8 @@ import {ErrorUtils} from '../../utils/error.utils';
 import {CsvParsingStore} from '../../services/csv-parsing.store';
 import {FormPersistenceService} from '../../services/form-persistence.service';
 import {RegisterFormValidators} from './register-form-validators/register-form-validators';
-import {RegisterFormControls, SUBSCRIPTION_OPTIONS} from './register-form.model';
-import {FIELD_NAMES} from './const';
+import {RegisterFormControls} from './register-form.model';
+import {FIELD_NAMES, SUBSCRIPTION_OPTIONS} from './const';
 import {debounceTime, distinctUntilChanged, timer} from 'rxjs';
 
 @Component({
@@ -48,7 +48,7 @@ export class RegisterFormComponent implements OnInit {
   isProcessingCsv = signal(false);
   isDemoMode = signal(false);
 
-  private fb = inject(FormBuilder);
+  private formBuilder = inject(FormBuilder);
   private router = inject(Router);
   private csvParsingStore = inject(CsvParsingStore);
   private persistenceService = inject(FormPersistenceService);
@@ -80,17 +80,17 @@ export class RegisterFormComponent implements OnInit {
   }
 
   private initializeForm(): void {
-    this.registerForm = this.fb.group<RegisterFormControls>({
-      firstName: this.fb.nonNullable.control('', [Validators.required, Validators.minLength(3)]),
-      lastName: this.fb.nonNullable.control('', [Validators.required, Validators.minLength(3)]),
-      email: this.fb.nonNullable.control('', [Validators.required, Validators.email]),
-      subscription: this.fb.nonNullable.control('advanced', [Validators.required]),
-      password: this.fb.nonNullable.control('', [
+    this.registerForm = this.formBuilder.group<RegisterFormControls>({
+      firstName: this.formBuilder.nonNullable.control('', [Validators.required, Validators.minLength(3)]),
+      lastName: this.formBuilder.nonNullable.control('', [Validators.required, Validators.minLength(3)]),
+      email: this.formBuilder.nonNullable.control('', [Validators.required, Validators.email]),
+      subscription: this.formBuilder.nonNullable.control('advanced', [Validators.required]),
+      password: this.formBuilder.nonNullable.control('', [
         Validators.required,
         Validators.minLength(8),
         RegisterFormValidators.passwordStrength
       ]),
-      csvFile: this.fb.control<File | null>(null, [Validators.required])
+      csvFile: this.formBuilder.control<File | null>(null, [Validators.required, RegisterFormValidators.csvFile])
     });
   }
 

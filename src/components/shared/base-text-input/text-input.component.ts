@@ -41,7 +41,6 @@ export class TextInputComponent implements ControlValueAccessor {
   }
 
   setDisabledState(): void {
-    // Note: disabled state is now handled by the disabled signal
   }
 
   onInput(event: Event): void {

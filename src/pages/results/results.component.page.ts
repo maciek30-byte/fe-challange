@@ -9,6 +9,4 @@ import { ResultsDisplayComponent } from '../../components/results-display/result
   imports: [ResultsDisplayComponent]
 })
 export class ResultsComponentPage {
-  // This page component wraps the ResultsDisplayComponent
-  // following the consistent pages pattern
 }

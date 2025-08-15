@@ -10,5 +10,5 @@ import {SpinnerComponent} from '../components/shared/spinner/spinner.component';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class App {
-  protected readonly title = signal('airo-interview');
+  protected readonly title = signal('Airo-interview');
 }

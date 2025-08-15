@@ -17,6 +17,6 @@ describe('App', () => {
   it('should have title', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
-    expect((app as any).title()).toBe('airo-interview');
+    expect((app as any).title()).toBe('Airo-interview');
   });
 });

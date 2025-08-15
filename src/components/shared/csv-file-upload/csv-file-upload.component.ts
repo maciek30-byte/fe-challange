@@ -42,7 +42,6 @@ export class CsvFileUploadComponent implements ControlValueAccessor {
   }
 
   setDisabledState(): void {
-    // No disabled state for file upload
   }
 
   onFileSelect(event: Event): void {
@@ -73,7 +72,7 @@ export class CsvFileUploadComponent implements ControlValueAccessor {
 
   private updateFile(file: File | null): void {
     this.validationError.set('');
-    
+
     if (file) {
       const validationResult = this.validateFile(file);
       if (validationResult) {
@@ -84,25 +83,22 @@ export class CsvFileUploadComponent implements ControlValueAccessor {
         return;
       }
     }
-    
+
     this.selectedFile.set(file);
     this.onChange(file);
     this.onTouched();
   }
 
   private validateFile(file: File): string | null {
-    // Check file extension
     if (!file.name.toLowerCase().endsWith('.csv')) {
       return 'Please select a valid CSV file (.csv extension required)';
     }
 
-    // Check file size
     const maxSizeInBytes = this.maxSizeInMB * 1024 * 1024;
     if (file.size > maxSizeInBytes) {
       return `File size too large. Maximum allowed size is ${this.maxSizeInMB}MB`;
     }
 
-    // Check if file is empty
     if (file.size === 0) {
       return 'File is empty. Please select a valid CSV file';
     }
@@ -117,12 +113,14 @@ export class CsvFileUploadComponent implements ControlValueAccessor {
   }
 
   getFileSize(): string {
+    const sizeInKb = 1024;
+    const sizeInMb = sizeInKb * sizeInKb;
     const file = this.selectedFile();
     if (!file) return '';
 
     const size = file.size;
-    if (size < 1024) return `${size} B`;
-    if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
-    return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+    if (size < sizeInKb) return `${size} B`;
+    if (size < sizeInMb) return `${(size / sizeInKb).toFixed(1)} KB`;
+    return `${(size / (sizeInMb)).toFixed(1)} MB`;
   }
 }

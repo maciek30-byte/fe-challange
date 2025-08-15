@@ -47,7 +47,6 @@ export class DropdownComponent implements ControlValueAccessor {
   }
 
   setDisabledState(): void {
-    // Note: disabled state is now handled by the disabled signal
   }
 
   toggleDropdown(): void {

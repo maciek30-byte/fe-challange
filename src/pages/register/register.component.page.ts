@@ -9,6 +9,4 @@ import { RegisterFormComponent } from '../../components/register-form/register-f
   imports: [RegisterFormComponent]
 })
 export class RegisterPageComponent {
-  // This page component wraps the RegisterFormComponent
-  // following the consistent pages pattern
 }

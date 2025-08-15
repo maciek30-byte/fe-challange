@@ -29,10 +29,8 @@ self.addEventListener('message', (event: MessageEvent<WorkerMessage>) => {
   const { type, data, demoMode } = event.data;
 
   if (type === 'PARSE_CSV') {
-    // Send parsing started
     self.postMessage({ type: WORKER_MESSAGE_TYPES.PARSING_STARTED });
     
-    // Send parsing in progress
     self.postMessage({ type: WORKER_MESSAGE_TYPES.PARSING });
     
     const processCsv = () => {
@@ -52,12 +50,9 @@ self.addEventListener('message', (event: MessageEvent<WorkerMessage>) => {
       }
     };
 
-    // Add delay only in demo mode
     if (demoMode) {
-      // 3-second delay for demo purposes
       setTimeout(processCsv, 3000);
     } else {
-      // Process immediately in normal mode
       processCsv();
     }
   }
@@ -72,7 +67,6 @@ function parseCSV(csvContent: string): CsvRecord[] {
 
   const headers = lines[0].split(',').map(header => header.trim());
 
-  // Validate headers
   const expectedHeaders = ['Name', 'Surname', 'Age', 'City', 'Address'];
   const hasValidHeaders = expectedHeaders.every(expected =>
     headers.includes(expected)

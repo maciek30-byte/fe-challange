@@ -1,5 +1,4 @@
 import {FormControl} from '@angular/forms';
-import {DropdownOption} from '../shared/base-dropdown/dropdown.component';
 
 type SubscriptionType = 'basic' | 'advanced' | 'pro'
 
@@ -21,8 +20,4 @@ export interface RegisterFormControls {
   csvFile: FormControl<File | null>
 }
 
-export const SUBSCRIPTION_OPTIONS: DropdownOption[] = [
-  { value: 'basic', label: 'Basic' },
-  { value: 'advanced', label: 'Advanced' },
-  { value: 'pro', label: 'Pro' }
-];
+

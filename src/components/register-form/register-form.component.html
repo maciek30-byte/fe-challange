@@ -21,7 +21,6 @@
       </div>
     </header>
 
-    <!-- Draft recovery notification -->
     @if (showDraftNotification()) {
       <div class="draft-notification">
         <div class="draft-notification-content">
@@ -43,7 +42,6 @@
       </div>
     }
 
-    <!-- Form-level error summary -->
     @if (hasFormErrors()) {
       <div class="form-errors-summary">
         <div class="error-title">
@@ -63,7 +61,6 @@
     }
 
     <form [formGroup]="registerForm" class="register-form" (ngSubmit)="onSubmit()">
-      <!-- Name fields row -->
       <div class="form-row">
         <div class="form-field">
           <app-text-input
@@ -86,7 +83,6 @@
         </div>
       </div>
 
-      <!-- Email field -->
       <div class="form-field">
         <app-text-input
           label="Email Address"
@@ -97,7 +93,6 @@
         </app-text-input>
       </div>
 
-      <!-- Subscription dropdown -->
       <div class="form-field">
         <app-dropdown
           label="Subscription Plan"
@@ -108,7 +103,6 @@
         </app-dropdown>
       </div>
 
-      <!-- Password field -->
       <div class="form-field">
         <app-text-input
           label="Password"
@@ -119,7 +113,6 @@
         </app-text-input>
       </div>
 
-      <!-- File upload (optional for now) -->
       <div class="form-field">
         <app-file-upload
           label="CSV File (Optional)"
@@ -129,7 +122,6 @@
         </app-file-upload>
       </div>
 
-      <!-- Action buttons -->
       <div class="form-actions">
         <button type="submit" class="action-button primary-button" [disabled]="isProcessingCsv()">
           @if (isProcessingCsv()) {
