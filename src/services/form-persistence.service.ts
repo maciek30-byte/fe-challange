@@ -5,7 +5,6 @@ export interface PersistedFormData {
   lastName?: string;
   email?: string;
   subscription?: string;
-  password?: string;
   timestamp: number;
 }
 
@@ -14,7 +13,8 @@ export interface PersistedFormData {
 })
 export class FormPersistenceService {
   private readonly STORAGE_KEY = 'airo_register_form_draft';
-  private readonly MAX_AGE_HOURS = 24; // Auto-expire after 24 hours
+  private readonly SESSION_KEY = 'formData';
+  private readonly MAX_AGE_HOURS = 24;
 
   hasDraft = signal<boolean>(false);
 
@@ -28,7 +28,6 @@ export class FormPersistenceService {
         ...formData,
         timestamp: Date.now()
       };
-
       localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
       this.hasDraft.set(true);
     } catch (error) {
@@ -36,21 +35,16 @@ export class FormPersistenceService {
     }
   }
 
-
   loadFormData(): PersistedFormData | null {
     try {
       const savedData = localStorage.getItem(this.STORAGE_KEY);
-      if (!savedData) {
-        return null;
-      }
+      if (!savedData) return null;
 
       const parsedData: PersistedFormData = JSON.parse(savedData);
-
       if (this.isDataExpired(parsedData.timestamp)) {
         this.clearFormData();
         return null;
       }
-
       return parsedData;
     } catch (error) {
       console.warn('Failed to load form data from localStorage:', error);
@@ -69,29 +63,32 @@ export class FormPersistenceService {
   }
 
   shouldAutoSave(formData: any): boolean {
-    // Only auto-save if there's meaningful data
     const hasData = formData.firstName?.trim() ||
-                   formData.lastName?.trim() ||
-                   formData.email?.trim() ||
-                   formData.password?.trim();
-
+      formData.lastName?.trim() ||
+      formData.email?.trim() ||
+      formData.subscription.trim();
     return !!hasData;
   }
 
   getFormPatchData(savedData: PersistedFormData): any {
     const patchData: any = {};
-
     if (savedData.firstName) patchData.firstName = savedData.firstName;
     if (savedData.lastName) patchData.lastName = savedData.lastName;
     if (savedData.email) patchData.email = savedData.email;
     if (savedData.subscription) patchData.subscription = savedData.subscription;
-    if (savedData.password) patchData.password = savedData.password;
-
     return patchData;
   }
 
+  saveSessionFormData(data: unknown): void {
+    try {
+      sessionStorage.setItem(this.SESSION_KEY, JSON.stringify(data));
+    } catch (error) {
+      console.warn('Failed to save session form data:', error);
+    }
+  }
+
   private isDataExpired(timestamp: number): boolean {
-    const maxAge = this.MAX_AGE_HOURS * 60 * 60 * 1000; // Convert to milliseconds
+    const maxAge = this.MAX_AGE_HOURS * 60 * 60 * 1000;
     return Date.now() - timestamp > maxAge;
   }
 
@@ -117,5 +114,3 @@ export class FormPersistenceService {
     }
   }
 }
-
-//@TODO get rid of this magic numbers, add meaningfully constants

@@ -8,9 +8,9 @@
         </div>
         <div class="demo-toggle-section">
           <label class="demo-toggle-label">
-            <input 
-              type="checkbox" 
-              class="demo-toggle-checkbox" 
+            <input
+              type="checkbox"
+              class="demo-toggle-checkbox"
               [checked]="isDemoMode()"
               (change)="toggleDemoMode($event)"
             />
@@ -74,7 +74,7 @@
             formControlName="firstName">
           </app-text-input>
         </div>
-        
+
         <div class="form-field">
           <app-text-input
             label="Last Name"
@@ -102,7 +102,7 @@
         <app-dropdown
           label="Subscription Plan"
           placeholder="Select your subscription plan"
-          [options]="subscriptionOptions"
+          [options]="dropDownOptions"
           [errorMessage]="getFieldError('subscription')"
           formControlName="subscription">
         </app-dropdown>
@@ -167,7 +167,6 @@
   </div>
 </div>
 
-<!-- Confirmation Modal -->
 <app-modal
   [isOpen]="showConfirmModal()"
   [title]="modalTitle()"
@@ -176,5 +175,3 @@
   type="confirm"
   (closeModal)="onCloseModal()">
 </app-modal>
-
-<!-- No error modal - using only error array above -->

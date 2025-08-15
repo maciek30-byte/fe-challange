@@ -5,6 +5,7 @@ export interface ParsingState {
   status: 'idle' | 'parsing_started' | 'parsing' | 'completed' | 'error';
   data?: CsvRecord[];
   error?: string;
+
 }
 
 //@TODO Should be consider if we need it in whole app scope, maybe local component scope will be better fit if requirements are final
