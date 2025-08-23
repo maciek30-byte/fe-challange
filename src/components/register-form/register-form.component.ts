@@ -138,7 +138,6 @@ export class RegisterFormComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(formData => {
-
         if (this.persistenceService.shouldAutoSave(formData)) {
           const dataToSave = {
             firstName: formData.firstName,
@@ -239,6 +238,7 @@ export class RegisterFormComponent implements OnInit {
           break;
         case 'error':
           this.isProcessingCsv.set(false);
+          this.router.navigate(['/results']);
           break;
       }
     },

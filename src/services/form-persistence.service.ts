@@ -65,7 +65,7 @@ export class FormPersistenceService {
     const hasData = formData.firstName?.trim() ||
       formData.lastName?.trim() ||
       formData.email?.trim() ||
-      formData.subscription.trim();
+      formData.subscription?.trim();
     return !!hasData;
   }
 

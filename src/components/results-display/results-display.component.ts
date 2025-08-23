@@ -28,19 +28,17 @@ export class ResultsDisplayComponent implements OnInit {
     const state = this.csvParsingStore.state();
     this.parsingState.set(state);
 
-    if (state.formData) {
-      this.formData.set(state.formData);
-    } else {
+    if (!state.formData) {
       this.router.navigate(['/register']);
       return;
     }
 
+    this.formData.set(state.formData);
+
     if (state.status === 'completed' && state.data) {
       this.csvData.set(state.data);
     } else if (state.status === 'error') {
-      console.error('CSV parsing error:', state.error);
-    } else {
-      this.router.navigate(['/register']);
+      this.csvData.set([]);
     }
   }
 
