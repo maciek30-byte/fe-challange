@@ -24,6 +24,8 @@ import {RegisterFormValidators} from './register-form-validators/register-form-v
 import {RegisterFormControls} from './register-form.model';
 import {FIELD_NAMES, SUBSCRIPTION_OPTIONS} from './const';
 import {debounceTime, distinctUntilChanged, timer} from 'rxjs';
+import {RegisterFormErrorSummary} from './register-form-error-summary/register-form-error-summary';
+import {RegisterFormHeader} from './register-form-header/register-form-header';
 
 @Component({
   selector: 'app-register-form',
@@ -36,7 +38,10 @@ import {debounceTime, distinctUntilChanged, timer} from 'rxjs';
     TextInputComponent,
     DropdownComponent,
     CsvFileUploadComponent,
-    ModalComponent
+    ModalComponent,
+    RegisterFormErrorSummary,
+    RegisterFormErrorSummary,
+    RegisterFormHeader
   ]
 })
 export class RegisterFormComponent implements OnInit {

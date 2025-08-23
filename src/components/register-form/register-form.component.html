@@ -1,25 +1,9 @@
 <div class="register-container fade-in">
   <div class="register-card slide-up-delayed">
-    <header class="register-header">
-      <div class="header-content">
-        <div class="title-section">
-          <h1 class="register-title">Register</h1>
-          <p class="register-subtitle">Create your account to get started</p>
-        </div>
-        <div class="demo-toggle-section">
-          <label class="demo-toggle-label">
-            <input
-              type="checkbox"
-              class="demo-toggle-checkbox"
-              [checked]="isDemoMode()"
-              (change)="toggleDemoMode($event)"
-            />
-            <span class="demo-toggle-slider"></span>
-            <span class="demo-toggle-text">Demo Mode (Add Delay)</span>
-          </label>
-        </div>
-      </div>
-    </header>
+  <app-register-form-header
+  [isDemoMode]="isDemoMode()"
+  (toggleDemoMode)="toggleDemoMode($event)"
+  />
 
     @if (showDraftNotification()) {
       <div class="draft-notification">
@@ -41,24 +25,10 @@
         </div>
       </div>
     }
-
-    @if (hasFormErrors()) {
-      <div class="form-errors-summary">
-        <div class="error-title">
-          <svg class="error-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
-            <path d="M10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18Z" fill="#DC2626"/>
-            <path d="M10 6V10" stroke="white" stroke-width="2" stroke-linecap="round"/>
-            <path d="M10 14H10.01" stroke="white" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-          Please fix the following errors:
-        </div>
-        <ul class="error-list">
-          @for (error of formErrors(); track error.field) {
-            <li>{{ error.message }}</li>
-          }
-        </ul>
-      </div>
-    }
+    <app-register-form-error-summary
+    [hasErrors]=" hasFormErrors()"
+    [formErrors]=" formErrors()"
+    />
 
     <form [formGroup]="registerForm" class="register-form" (ngSubmit)="onSubmit()">
       <div class="form-row">

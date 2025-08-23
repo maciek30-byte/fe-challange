@@ -1,0 +1,31 @@
+.form-errors-summary {
+  margin: 2rem 2rem 0;
+  padding: 1rem 1.25rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 0.75rem;
+  color: #991b1b;
+}
+
+.error-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+}
+
+.error-icon {
+  flex-shrink: 0;
+}
+
+.error-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.error-list li {
+  margin-bottom: 0.25rem;
+}

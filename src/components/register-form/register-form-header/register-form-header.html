@@ -1,0 +1,20 @@
+<header class="register-header">
+  <div class="header-content">
+    <div class="title-section">
+      <h1 class="register-title">Register</h1>
+      <p class="register-subtitle">Create your account to get started</p>
+    </div>
+    <div class="demo-toggle-section">
+      <label class="demo-toggle-label">
+        <input
+          type="checkbox"
+          class="demo-toggle-checkbox"
+          [checked]="isDemoMode()"
+          (change)="onToggleDemoMode($event)"
+        />
+        <span class="demo-toggle-slider"></span>
+        <span class="demo-toggle-text">Demo Mode (Add Delay)</span>
+      </label>
+    </div>
+  </div>
+</header>
