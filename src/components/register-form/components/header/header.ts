@@ -1,12 +1,12 @@
 import {Component, input, output} from '@angular/core';
 
 @Component({
-  selector: 'app-register-form-header',
+  selector: 'app-header',
   imports: [],
-  templateUrl: './register-form-header.html',
-  styleUrl: './register-form-header.css'
+  templateUrl: './header.html',
+  styleUrl: './header.css'
 })
-export class RegisterFormHeader {
+export class Header {
   isDemoMode = input.required<boolean>()
   toggleDemoMode = output<Event>()
 

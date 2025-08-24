@@ -20,12 +20,13 @@ import {ModalButton, ModalComponent} from '../shared/modal/modal.component';
 import {ErrorUtils} from '../../utils/error.utils';
 import {CsvParsingStore} from '../../services/csv-parsing.store';
 import {FormPersistenceService} from '../../services/form-persistence.service';
-import {RegisterFormValidators} from './register-form-validators/register-form-validators';
+import {RegisterFormValidators} from './validators/register-form-validators';
 import {RegisterFormControls} from './register-form.model';
 import {FIELD_NAMES, SUBSCRIPTION_OPTIONS} from './const';
 import {debounceTime, distinctUntilChanged, timer} from 'rxjs';
-import {RegisterFormErrorSummary} from './register-form-error-summary/register-form-error-summary';
-import {RegisterFormHeader} from './register-form-header/register-form-header';
+import {ErrorSummary} from './components/error-summary/error-summary';
+import {Header} from './components/header/header';
+import {ProcessingMessage} from './components/processing-message/processing-message';
 
 @Component({
   selector: 'app-register-form',
@@ -39,9 +40,10 @@ import {RegisterFormHeader} from './register-form-header/register-form-header';
     DropdownComponent,
     CsvFileUploadComponent,
     ModalComponent,
-    RegisterFormErrorSummary,
-    RegisterFormErrorSummary,
-    RegisterFormHeader
+    ErrorSummary,
+    ErrorSummary,
+    Header,
+    ProcessingMessage
   ]
 })
 export class RegisterFormComponent implements OnInit {
@@ -117,7 +119,7 @@ export class RegisterFormComponent implements OnInit {
 
   private recoverDraftData(): void {
     const savedData = this.persistenceService.loadFormData();
-    if (savedData) {
+    if (savedData && this.persistenceService.shouldAutoSave(savedData)) {
       const patchData = this.persistenceService.getFormPatchData(savedData);
       this.registerForm.patchValue(patchData);
       this.draftAge.set(this.persistenceService.getDraftAge());
