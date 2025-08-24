@@ -1,0 +1,17 @@
+<button 
+  [type]="buttonType"
+  [class]="'action-button ' + type + '-button'"
+  [disabled]="disabled()"
+  (click)="onClick()">
+  
+  @if (showSpinner) {
+    <svg class="loading-spinner" width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="37.699" stroke-dashoffset="37.699">
+        <animate attributeName="stroke-dashoffset" dur="1s" values="37.699;0" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+    {{ loadingText }}
+  } @else {
+    {{ buttonLabel }}
+  }
+</button>

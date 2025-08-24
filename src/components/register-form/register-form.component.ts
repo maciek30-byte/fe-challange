@@ -27,6 +27,8 @@ import {debounceTime, distinctUntilChanged, timer} from 'rxjs';
 import {ErrorSummary} from './components/error-summary/error-summary';
 import {Header} from './components/header/header';
 import {ProcessingMessage} from './components/processing-message/processing-message';
+import {ActionButtonComponent} from '../shared/action-button/action-button.component';
+import {DraftNotificationComponent} from '../shared/draft-notification/draft-notification.component';
 
 @Component({
   selector: 'app-register-form',
@@ -41,9 +43,10 @@ import {ProcessingMessage} from './components/processing-message/processing-mess
     CsvFileUploadComponent,
     ModalComponent,
     ErrorSummary,
-    ErrorSummary,
     Header,
-    ProcessingMessage
+    ProcessingMessage,
+    ActionButtonComponent,
+    DraftNotificationComponent
   ]
 })
 export class RegisterFormComponent implements OnInit {
