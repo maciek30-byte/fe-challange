@@ -1,5 +1,7 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { ResultsDisplayComponent } from '../../components/results-display/results-display.component';
+import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {
+  ResultsDisplayComponent
+} from '../../components/register-form/components/results-display/results-display.component';
 
 @Component({
   selector: 'app-results-page',

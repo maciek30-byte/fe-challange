@@ -20,10 +20,15 @@ import {ModalButton, ModalComponent} from '../shared/modal/modal.component';
 import {ErrorUtils} from '../../utils/error.utils';
 import {CsvParsingStore} from '../../services/csv-parsing.store';
 import {FormPersistenceService} from '../../services/form-persistence.service';
-import {RegisterFormValidators} from './register-form-validators/register-form-validators';
+import {RegisterFormValidators} from './validators/register-form-validators';
 import {RegisterFormControls} from './register-form.model';
 import {FIELD_NAMES, SUBSCRIPTION_OPTIONS} from './const';
 import {debounceTime, distinctUntilChanged, timer} from 'rxjs';
+import {ErrorSummary} from './components/error-summary/error-summary';
+import {Header} from './components/header/header';
+import {ProcessingMessage} from './components/processing-message/processing-message';
+import {ActionButtonComponent} from '../shared/action-button/action-button.component';
+import {DraftNotificationComponent} from '../shared/draft-notification/draft-notification.component';
 
 @Component({
   selector: 'app-register-form',
@@ -36,7 +41,12 @@ import {debounceTime, distinctUntilChanged, timer} from 'rxjs';
     TextInputComponent,
     DropdownComponent,
     CsvFileUploadComponent,
-    ModalComponent
+    ModalComponent,
+    ErrorSummary,
+    Header,
+    ProcessingMessage,
+    ActionButtonComponent,
+    DraftNotificationComponent
   ]
 })
 export class RegisterFormComponent implements OnInit {
@@ -112,7 +122,7 @@ export class RegisterFormComponent implements OnInit {
 
   private recoverDraftData(): void {
     const savedData = this.persistenceService.loadFormData();
-    if (savedData) {
+    if (savedData && this.persistenceService.shouldAutoSave(savedData)) {
       const patchData = this.persistenceService.getFormPatchData(savedData);
       this.registerForm.patchValue(patchData);
       this.draftAge.set(this.persistenceService.getDraftAge());
@@ -138,7 +148,6 @@ export class RegisterFormComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(formData => {
-
         if (this.persistenceService.shouldAutoSave(formData)) {
           const dataToSave = {
             firstName: formData.firstName,
@@ -239,6 +248,7 @@ export class RegisterFormComponent implements OnInit {
           break;
         case 'error':
           this.isProcessingCsv.set(false);
+          this.router.navigate(['/results']);
           break;
       }
     },

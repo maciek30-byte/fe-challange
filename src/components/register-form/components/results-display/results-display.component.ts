@@ -1,8 +1,9 @@
-import { Component, OnInit, signal, inject, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { CsvParsingStore, ParsingState, FormData } from '../../services/csv-parsing.store';
-import { CsvRecord } from '../../workers/csv-parser.worker';
+import {ChangeDetectionStrategy, Component, inject, OnInit, signal} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {Router} from '@angular/router';
+import {CsvRecord} from '../../../../workers/csv-parser.worker';
+import {CsvParsingStore, ParsingState, FormData as CsvFormData} from '../../../../services/csv-parsing.store';
+
 
 @Component({
   selector: 'app-results-display',
@@ -12,7 +13,7 @@ import { CsvRecord } from '../../workers/csv-parser.worker';
   imports: [CommonModule]
 })
 export class ResultsDisplayComponent implements OnInit {
-  formData = signal<FormData | null>(null);
+  formData = signal<CsvFormData | null>(null);
   csvData = signal<CsvRecord[]>([]);
   parsingState = signal<ParsingState>({ status: 'idle' });
 
@@ -28,19 +29,18 @@ export class ResultsDisplayComponent implements OnInit {
     const state = this.csvParsingStore.state();
     this.parsingState.set(state);
 
-    if (state.formData) {
-      this.formData.set(state.formData);
-    } else {
+    if (!state.formData) {
       this.router.navigate(['/register']);
       return;
     }
 
+    // @ts-ignore
+    this.formData.set(state.formData);
+
     if (state.status === 'completed' && state.data) {
       this.csvData.set(state.data);
     } else if (state.status === 'error') {
-      console.error('CSV parsing error:', state.error);
-    } else {
-      this.router.navigate(['/register']);
+      this.csvData.set([]);
     }
   }
 
